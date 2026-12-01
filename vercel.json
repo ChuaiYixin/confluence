@@ -1,7 +1,9 @@
 {
   "trailingSlash": true,
   "rewrites": [
-    { "source": "/pay/:id((?!_$)[^/]+)/:path*", "destination": "/pay/_/:path*" },
-    { "source": "/merchant/orders/:id((?!_$)[^/]+)/:path*", "destination": "/merchant/orders/_/:path*" }
+    { "source": "/pay/:id((?!_$)[^/]+)/", "destination": "/pay/_/" },
+    { "source": "/pay/:id((?!_$)[^/]+)/:path+", "destination": "/pay/_/:path+" },
+    { "source": "/merchant/orders/:id((?!_$)[^/]+)/", "destination": "/merchant/orders/_/" },
+    { "source": "/merchant/orders/:id((?!_$)[^/]+)/:path+", "destination": "/merchant/orders/_/:path+" }
   ]
 }

@@ -14,6 +14,11 @@ for (const f of ["sql-wasm.wasm", "sql-wasm-browser.wasm"]) fs.copyFileSync(`nod
 const r = spawnSync("npx", ["next", "build"], { stdio: "inherit", shell: true, env: { ...process.env, NEXT_PUBLIC_STATIC: "1", NEXT_PUBLIC_TESTNET_AMOUNT_DIVISOR: "1" } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 fs.copyFileSync("vercel.json", "out/vercel.json");
+// Keep the Vercel project link (saved at .vercel/ in the repo root, git-ignored) so `vercel deploy out --prod` works.
+if (fs.existsSync(".vercel/project.json")) {
+  fs.mkdirSync("out/.vercel", { recursive: true });
+  fs.copyFileSync(".vercel/project.json", "out/.vercel/project.json");
+}
 // /og only exists to draw public/og.png (npm run og:image); don't publish it.
 if (process.env.KEEP_OG !== "1") fs.rmSync("out/og", { recursive: true, force: true });
 

@@ -28,3 +28,4 @@ npm-debug.log*
 # static site build
 .next-static/
 public/sqljs/
+.vercel/
