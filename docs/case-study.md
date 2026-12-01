@@ -29,7 +29,7 @@ Stablecoins fix the first two and remove chargebacks. But they introduce **two n
 | Buyer: US consumer holding USDC | To pay as easily as with a card | Wrong chain, wrong amount, merchant not recognising the payment |
 | Finance/ops: part-time bookkeeper or PSP ops | Daily match of chain ↔ orders ↔ bank | A chain transfer that maps to no order |
 
-Why a US buyer: buyer location is itself a product requirement. Some Southeast Asian markets restrict crypto payments, so a "restricted region" list is built into checkout.
+Why a US buyer: buyer location is itself a product requirement. Some Southeast Asian markets restrict crypto payments, so the PRD specifies a "restricted region" list at checkout (R16). The live prototype leaves it out so a visitor from any country can try the flow.
 
 ## 4. The solution
 
@@ -43,7 +43,7 @@ Pick USDC → payment request (amount · unique address · chain · 15-min quote
 
 What the prototype does (Base Sepolia testnet; FX and banking simulated and labelled):
 
-- **Checkout.** A "Pay with USDC" option appears only for allowed regions. The payment page has a 15-minute countdown and shows **the network name in large type** (the cheapest fix for the #1 failure). The wallet switches chains automatically, and amount and address are pre-filled, either from a connected wallet or from an EIP-681 QR code.
+- **Checkout.** "Pay with USDC" sits next to the card option. The payment page has a 15-minute countdown and shows **the network name in large type** (the cheapest fix for the #1 failure). The wallet switches chains automatically, and amount and address are pre-filled, either from a connected wallet or from an EIP-681 QR code.
 - **One deposit address per payment request**, derived from an HD key. Every incoming transfer maps to exactly one order, so matching needs no amount tricks or memo fields.
 - **Chain watcher.** It reads all ERC-20 `Transfer` events sent to our addresses, so a wrong token is caught too. It counts confirmations, re-checks receipts for reorgs, screens the payer, then moves a state machine forward: awaiting → confirming → succeeded / underpaid / under review / expired / exception.
 - **Merchant dashboard.** Every order shows its tx hash with an explorer link, confirmations, fee, travel-rule record and a timeline. Signed webhooks retry automatically. Refunds go back **only to the original address**, re-screened first.
@@ -100,7 +100,7 @@ Guardrails (must not get worse): refund failure rate, screening false-positive r
 
 ## 7. Risks and boundaries
 
-- **Regulatory.** The travel-rule tiers follow [MAS Notice PSN02](https://www.mas.gov.sg/-/media/amld-amendments---30-june-2025/mas-notice-psn02.pdf) (last revised 30 June 2025): paragraph 13.4 up to S$1,500 and paragraph 13.6 above it. Above the threshold, the notice also requires verifying the originator's identity. The prototype collects the fields but doesn't perform that verification. The threshold is a config value, not hard-coded. Self-hosted wallets get a free signature proof of control for enhanced-tier orders. This isn't legal advice, and the fictional PSP is assumed to be licensed.
+- **Regulatory.** The travel-rule tiers follow [MAS Notice PSN02](https://www.mas.gov.sg/-/media/amld-amendments---30-june-2025/mas-notice-psn02.pdf) (last revised 30 June 2025): paragraph 13.4 up to S$1,500 and paragraph 13.6 above it. Above the threshold, the notice also requires verifying the originator's identity. The live prototype keeps a basic payer record on every order and leaves out the enhanced tier, so anyone can try it; a production version needs the tier, the identity check and a signed proof of control for self-hosted wallets. This isn't legal advice, and the fictional PSP is assumed to be licensed.
 - **Screening is a demo list.** Production would use a sanctions and blockchain-analytics provider. Screening runs on payers before funds are credited, and on refund destinations before money moves.
 - **Out of scope:** other stablecoins, buyer fiat on-ramp, disputes and arbitration, partial refunds, multi-language checkout, subscriptions.
 - **Prototype limits:** testnet only; on-chain amounts scaled to 1/100 because the faucet gives 20 USDC every 2 hours; no treasury sweep; no auth on dashboards. Refunds of orders already converted to SGD are blocked, because they would need a payout debit that isn't modelled.

@@ -114,6 +114,9 @@ async function main() {
     await c.execute({ sql: "UPDATE activity SET message = replace(message, ?, ?) WHERE order_id = ?", args: [o.customer_name as string, n, o.id as string] });
   }
 
+  // Buyer-location gating was removed from the app (2026-12-01).
+  await c.execute("DELETE FROM restricted_regions");
+
   await c.execute("PRAGMA journal_mode = DELETE");
   await c.execute("VACUUM");
   c.close();

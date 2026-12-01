@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Banknote, Fingerprint, Globe2, Inbox, Layers3, RotateCcw, ScanSearch, ShieldCheck, Webhook, Zap } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { Reveal } from "@/components/Reveal";
-import { PLATFORM_FEE_BPS, SIMULATED_FX, TRAVEL_RULE } from "@/config/app";
+import { PLATFORM_FEE_BPS, SIMULATED_FX } from "@/config/app";
 import { getT } from "@/i18n/server";
 import { LanguageSwitch } from "@/i18n/client";
 import type { TFn } from "@/i18n/core";
@@ -33,8 +33,8 @@ const FEATURES = [
 
 const COMPLIANCE = [
   { icon: ScanSearch, title: "Address screening", body: "Payers are screened before funds reach your balance. A hit freezes the payment for review." },
-  { icon: Globe2, title: "Buyer-location access", body: "Choose where USDC is offered. Restricted regions never see the option, and the server enforces it too." },
-  { icon: ShieldCheck, title: "Travel rule by tier", body: "Payer details are collected at checkout, with more above S${n} per MAS Notice PSN02." },
+  { icon: ShieldCheck, title: "Refunds only to the payer", body: "A refund goes back to the wallet that paid, screened again first. Nobody can redirect it to another address." },
+  { icon: Globe2, title: "A payer record on every order", body: "Each order keeps the buyer's name, country and email next to the paying wallet, ready for travel-rule reporting." },
 ];
 
 export default async function Home() {
@@ -162,7 +162,7 @@ export default async function Home() {
                     <c.icon className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                     <div>
                       <h3 className="font-semibold">{t(c.title)}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-500">{t(c.body, { n: TRAVEL_RULE.enhancedThresholdSgd.toLocaleString() })}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-500">{t(c.body)}</p>
                     </div>
                   </div>
                 </Reveal>

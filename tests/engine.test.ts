@@ -99,12 +99,14 @@ describe("checkout", () => {
     assert.notEqual((await pr(a.paymentRequestId)).address, (await pr(b.paymentRequestId)).address);
   });
 
-  test("R16: restricted region cannot check out with USDC", async () => {
-    await assert.rejects(newOrder("ID"), /not available in your region/);
+  test("any country can check out with USDC (region gating removed 2026-12-01)", async () => {
+    const o = await newOrder("ID");
+    assert.ok(o.paymentRequestId);
   });
 
-  test("travel rule: large orders need enhanced originator info", async () => {
-    await assert.rejects(newOrder("US", 30), /travel-rule threshold/);
+  test("large orders need no extra payer details (enhanced travel-rule tier removed 2026-12-01)", async () => {
+    const o = await newOrder("US", 30);
+    assert.ok(o.paymentRequestId);
   });
 
   test("120 USD order asks for 1.20 test USDC at 1/100 scale", async () => {

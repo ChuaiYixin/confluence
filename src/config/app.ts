@@ -27,20 +27,6 @@ export const SIMULATED_FX = {
   cutoffLabel: "17:00 SGT daily",
 };
 
-// Travel rule tiers. Checked against MAS Notice PSN02 (last revised 30 June 2025), paragraphs 13.4 and 13.6.
-// Configurable here on purpose. Above the threshold the notice also requires identity verification, which isn't modelled.
-export const TRAVEL_RULE = {
-  enhancedThresholdSgd: 1500,
-  source: "MAS Notice PSN02 (last revised 30 June 2025), paragraphs 13.4 and 13.6",
-};
-
-// R16: default buyer-location restrictions. Editable at /ops/compliance (stored in the DB).
-export const DEFAULT_RESTRICTED_REGIONS: { code: string; reason: string }[] = [
-  { code: "ID", reason: "Bank Indonesia prohibits crypto as a means of payment (source: BeInCrypto)" },
-  { code: "KP", reason: "Comprehensive sanctions" },
-  { code: "IR", reason: "Comprehensive sanctions" },
-];
-
 export const COUNTRIES: { code: string; name: string }[] = [
   { code: "US", name: "United States" },
   { code: "SG", name: "Singapore" },

@@ -7,6 +7,7 @@ import { submitAuthorization } from "@/lib/eip3009";
 import { checkGaslessAuthorization } from "@/lib/gasless";
 import type { Authorization } from "@/lib/eip3009-types";
 import { trackFunnel } from "@/lib/funnel";
+import { IS_STATIC } from "@/static/flag";
 
 // Gasless checkout (R18, docs/PRD-additions.md): the buyer signs an EIP-3009 authorisation for exactly the amount
 // due to this request's deposit address; the platform submits it and pays the gas.
@@ -19,11 +20,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const problem = await checkGaslessAuthorization(pr, a, signature);
   if (problem) return NextResponse.json({ error: problem }, { status: 400 });
 
-  // Abuse guard: one sponsored submission per request per 30 s.
-  const key = `gasless:${pr.id}`;
-  const last = Number((await getSetting(key)) ?? 0);
-  if (Date.now() - last < 30_000) return NextResponse.json({ error: "A gasless payment was just submitted — please wait" }, { status: 429 });
-  await setSetting(key, String(Date.now()));
+  // Abuse guard: one sponsored submission per request per 30 s. Not needed on the static site, where the
+  // "gas" is paid on the visitor's own in-browser chain.
+  if (!IS_STATIC) {
+    const key = `gasless:${pr.id}`;
+    const last = Number((await getSetting(key)) ?? 0);
+    if (Date.now() - last < 30_000) return NextResponse.json({ error: "A gasless payment was just submitted — please wait" }, { status: 429 });
+    await setSetting(key, String(Date.now()));
+  }
 
   try {
     const hash = await submitAuthorization(a!, signature!);

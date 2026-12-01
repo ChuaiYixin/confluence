@@ -14,7 +14,6 @@ import { nominalToOnchain, onchainToNominal, usdCentsToMicros } from "./money";
 import { deriveAddress } from "./hd";
 import { nextDerivationIndex } from "./settings";
 import { orderId as newOrderId, randomId } from "./ids";
-import { isRegionRestricted, travelRuleTier, type TravelRuleTier } from "./compliance";
 import { logActivity } from "./activity";
 import { trackFunnel } from "./funnel";
 
@@ -24,9 +23,6 @@ export interface CheckoutInput {
   email: string;
   country: string;
   shippingAddress: string;
-  // enhanced travel-rule tier only
-  residentialAddress?: string;
-  dateOfBirth?: string;
 }
 
 export class CheckoutError extends Error {}
@@ -41,23 +37,12 @@ export async function createCheckout(b: CheckoutInput) {
     throw new CheckoutError("Please fill in name, email, country and shipping address.");
   }
 
-  // R16 — enforced server-side as well, not only by hiding the button.
-  if (await isRegionRestricted(b.country)) throw new CheckoutError("USDC payment is not available in your region.");
-
-  // Travel rule: tier by amount (threshold configurable; S$1,500 per MAS Notice PSN02).
-  const tier: TravelRuleTier = travelRuleTier(total);
+  // Payer details kept with the order (name, country, email).
   const travelRule: Record<string, string> = {
     originatorName: b.fullName.trim(),
     originatorCountry: b.country,
     originatorEmail: b.email.trim(),
   };
-  if (tier === "enhanced") {
-    if (!b.residentialAddress?.trim() || !b.dateOfBirth?.trim()) {
-      throw new CheckoutError("Orders above the travel-rule threshold need residential address and date of birth.");
-    }
-    travelRule.originatorAddress = b.residentialAddress.trim();
-    travelRule.originatorDateOfBirth = b.dateOfBirth.trim();
-  }
 
   const now = Date.now();
   const oid = newOrderId();
@@ -73,7 +58,7 @@ export async function createCheckout(b: CheckoutInput) {
     shippingCents: SHIPPING_CENTS,
     totalCents: total,
     status: "awaiting_payment",
-    travelRuleTier: tier,
+    travelRuleTier: "basic",
     travelRuleJson: JSON.stringify(travelRule),
   });
 
@@ -197,8 +182,6 @@ export async function getPaymentView(id: string) {
     blockTimeSec: chain.blockTimeSec,
     txHashes: usdcTxs.map((t) => ({ hash: t.txHash, simulated: !!t.simulated, confirmations: t.confirmations })),
     hasNonUsdc: !!pr.hasNonUsdc,
-    walletVerified: !!pr.walletVerifiedAddress,
-    travelRuleTier: order.travelRuleTier as TravelRuleTier,
     order: {
       totalCents: order.totalCents,
       subtotalCents: order.subtotalCents,

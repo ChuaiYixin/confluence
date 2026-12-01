@@ -8,7 +8,6 @@ type RouteModule = Partial<Record<"GET" | "POST", Handler>>;
 
 const ROUTES: [RegExp, string[], () => Promise<RouteModule>][] = [
   [/^\/api\/checkout\/?$/, [], () => import("@/app/api/checkout/route")],
-  [/^\/api\/payments\/([^/]+)\/verify-wallet\/?$/, ["id"], () => import("@/app/api/payments/[id]/verify-wallet/route")],
   [/^\/api\/payments\/([^/]+)\/gasless\/?$/, ["id"], () => import("@/app/api/payments/[id]/gasless/route")],
   [/^\/api\/payments\/([^/]+)\/?$/, ["id"], () => import("@/app/api/payments/[id]/route")],
   [/^\/api\/merchant\/webhooks\/([^/]+)\/resend\/?$/, ["id"], () => import("@/app/api/merchant/webhooks/[id]/resend/route")],

@@ -145,28 +145,14 @@ function Spotlight({ part, index }: { part: Part; index: number }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [untilPath, path, part.id, index]);
 
+  // The mask only draws attention: the whole page stays clickable, and every step has Next.
   const masked = !step.waiting;
-  // Block everything except the hole; with no target (or while waiting) block all or nothing respectively.
-  const blockers: React.CSSProperties[] = !masked
-    ? []
-    : box
-      ? [
-          { top: 0, left: 0, right: 0, height: Math.max(0, box.top) },
-          { top: box.top + box.height, left: 0, right: 0, bottom: 0 },
-          { top: box.top, left: 0, width: Math.max(0, box.left), height: box.height },
-          { top: box.top, left: box.left + box.width, right: 0, height: box.height },
-        ]
-      : [{ inset: 0 }];
 
   const showRoute = (!onPage || step.cta) && route;
   const isManual = step.until === "next";
 
   return (
     <>
-      {blockers.map((style, i) => (
-        <div key={i} aria-hidden className="fixed z-[1001]" style={style} />
-      ))}
-
       {box ? (
         <div className="spotlight-hole" style={{ ...box, boxShadow: masked ? MASK : "none" }} />
       ) : (
@@ -218,9 +204,11 @@ function Spotlight({ part, index }: { part: Part; index: number }) {
                 {t(step.waiting ? "Waiting for the network" : "Moves on when you've done it")}
               </span>
             )}
-            <button type="button" className="ml-auto text-xs font-medium text-slate-400 transition hover:text-ink" onClick={() => guide.finishStep(part.id, index)}>
-              {t("Skip step")}
-            </button>
+            {!(isManual && !showRoute) && (
+              <button type="button" className="btn-secondary btn-sm ml-auto" onClick={() => guide.finishStep(part.id, index)}>
+                {t("Next")} <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </div>

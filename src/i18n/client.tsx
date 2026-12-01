@@ -3,8 +3,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
-import { LOCALE_COOKIE, parseLocale, tFor, type Locale, type TFn } from "./core";
+import { LOCALE_COOKIE, tFor, type Locale, type TFn } from "./core";
 import { IS_STATIC, LOCALE_EVENT, emitChange } from "@/static/flag";
+import { detectLocale } from "@/static/locale";
 
 const Ctx = createContext<Locale>("en");
 
@@ -12,17 +13,12 @@ export function LocaleProvider({ locale, children }: { locale: Locale; children:
   return <Ctx.Provider value={locale}>{children}</Ctx.Provider>;
 }
 
-function cookieLocale(): Locale {
-  const m = document.cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`));
-  return parseLocale(m?.[1]);
-}
-
 /** Static site: the page is built once in English, so the visitor's language is applied in the browser. */
 export function BrowserLocaleProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>("en");
   useEffect(() => {
     const sync = () => {
-      const l = cookieLocale();
+      const l = detectLocale();
       setLocale(l);
       document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
     };

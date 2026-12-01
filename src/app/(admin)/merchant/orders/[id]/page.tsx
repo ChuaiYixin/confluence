@@ -118,18 +118,13 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           </dl>
           <div className="mt-4 break-all rounded-xl bg-slate-50 p-3 text-xs">
             <p className="mb-1 font-semibold">
-              {t("Originator record")} · <Badge tone={order.travelRuleTier === "enhanced" ? "violet" : "gray"}>{t(order.travelRuleTier === "enhanced" ? "enhanced tier" : "basic tier")}</Badge>
+              {t("Originator record")}
             </p>
             {Object.entries(travel).map(([k, v]) => (
               <p key={k} className="text-slate-600">
                 <span className="text-slate-400">{t(k)}:</span> {v}
               </p>
             ))}
-            <p className="text-slate-600">
-              <span className="text-slate-400">{t("walletOwnership")}:</span>{" "}
-              {pr?.walletVerifiedAddress ? t("verified by signature ({address})", { address: shortHex(pr.walletVerifiedAddress) }) : t("not required / not signed")}
-            </p>
-            <p className="mt-2 text-[11px] text-slate-400">{t("Tier threshold: S$1,500 (MAS Notice PSN02, paragraphs 13.4 and 13.6).")}</p>
           </div>
         </section>
       </div>

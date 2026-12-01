@@ -33,3 +33,6 @@ The prototype also has a Chinese/English UI switch and a three-part onboarding t
 ## Still to verify or decide
 - How to refund buyers who paid from an exchange (main PRD, open question 1): still unresolved. The checkout page currently only reminds buyers to pay from their own wallet.
 - Whether large orders should wait for `finalized` (about 16 minutes): to be decided together with the results of merchant interviews.
+
+## Requirements removed from the prototype (2026-12-01, Yixin's decision)
+- **R16 buyer-location gating** and the **enhanced travel-rule tier** for large orders (residential address, date of birth and a signed proof of wallet control above S$1,500) were taken out of the prototype so a visitor from any country can complete the flow. The PRD still requires both; a production launch would need them back. Every order still keeps a basic payer record (name, country, email, paying wallet).

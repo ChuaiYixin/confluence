@@ -77,8 +77,8 @@ export const PARTS: Part[] = [
       {
         stage: 0,
         title: { en: "Place the order", zh: "下单" },
-        text: { en: "Keep United States as the country and click Pay 120.00 USDC.", zh: "国家保持「美国」，点「支付 120.00 USDC」。" },
-        why: { en: "Buyers in restricted regions never see this option, and the server checks it again.", zh: "受限地区的买家看不到这个选项，服务端也会再校验一次。" },
+        text: { en: "The buyer fills in their details and pays with USDC, from any country.", zh: "买家填好信息，用 USDC 付款，任何国家都可以。" },
+        why: { en: "Pay with USDC sits next to the card option, and the buyer never types an amount or an address.", zh: "USDC 和银行卡并列，买家不用手动填金额和地址。" },
         page: "^/store",
         route: { href: "/store", label: { en: "Open the store", zh: "打开商店" } },
         target: "store-pay",
@@ -88,8 +88,8 @@ export const PARTS: Part[] = [
         stage: 1,
         title: { en: "Connect a wallet", zh: "连接钱包" },
         text: IS_STATIC
-          ? { en: "Click Use built-in wallet.", zh: "点「使用内置钱包」。" }
-          : { en: "Use the built-in wallet if you see it, otherwise MetaMask.", zh: "有「使用内置钱包」就点它，没有就用 MetaMask。" },
+          ? { en: "The built-in wallet stands in for the buyer's own wallet.", zh: "内置钱包代替买家自己的钱包。" }
+          : { en: "The buyer connects a wallet: the built-in one, or MetaMask.", zh: "买家连接钱包：内置钱包或 MetaMask 都可以。" },
         why: { en: "Every order gets its own deposit address, so a transfer matches its order without a memo or a special amount.", zh: "每笔订单都有专用收款地址，所以转账不用填备注、也不用付特殊金额就能对上订单。" },
         page: "^/pay/",
         route: { href: "/store", to: "request", label: { en: "Open the payment page", zh: "打开付款页" } },
@@ -99,7 +99,7 @@ export const PARTS: Part[] = [
       {
         stage: 2,
         title: { en: "Pay with one signature", zh: "签名一次完成付款" },
-        text: { en: "Click Pay 120.00 USDC — no gas needed, and sign if your wallet asks.", zh: "点「支付 120.00 USDC（无需 Gas）」，钱包要求时签名。" },
+        text: { en: "One signature pays the full amount, and the buyer needs no ETH for gas.", zh: "签名一次就付清全款，买家不需要 ETH 付手续费。" },
         why: { en: "The platform submits the transaction and pays the network fee, only for the exact amount going to this order's address. A buyer with USDC but no ETH can still pay.", zh: "由平台提交交易并支付手续费，而且只代付「金额正好、地址正好」的授权。手里有 USDC 但没有 ETH 的买家也能付款。" },
         page: "^/pay/",
         route: { href: "/store", to: "request", label: { en: "Open the payment page", zh: "打开付款页" } },
@@ -109,7 +109,7 @@ export const PARTS: Part[] = [
       {
         stage: 3,
         title: { en: "Confirming on-chain", zh: "链上确认中" },
-        text: { en: "Nothing to do. The page updates itself within seconds.", zh: "不用操作，页面几秒内会自动更新。" },
+        text: { en: "The network confirms the payment, and the page updates itself within seconds.", zh: "网络正在确认这笔付款，页面几秒内自动更新。" },
         why: { en: "Buyers get an answer in seconds, because all they need to know is that it worked.", zh: "买家几秒内就能得到结果，因为他们只需要知道付款成功了。" },
         page: "^/pay/",
         route: { href: "/store", to: "request", label: { en: "Open the payment page", zh: "打开付款页" } },
@@ -120,7 +120,7 @@ export const PARTS: Part[] = [
       {
         stage: 3,
         title: { en: "Paid. Now see the merchant's side", zh: "付款成功，看看商户这边" },
-        text: { en: "This is what your buyer sees, with the on-chain transaction. Open the order in your dashboard to see it matched.", zh: "这是买家看到的页面，下方是链上交易。到控制台打开这笔订单，看它如何自动对上。" },
+        text: { en: "This is what the buyer sees, with the on-chain transaction. The same payment is already matched to its order in the dashboard.", zh: "这是买家看到的页面，下方是链上交易。同一笔付款在控制台里已经自动对上订单。" },
         page: "^/pay/",
         target: "pay-success",
         cta: true,
@@ -165,7 +165,7 @@ export const PARTS: Part[] = [
       {
         stage: 0,
         title: { en: "Create an order", zh: "新建订单" },
-        text: { en: "Click New order. It appears at the top of the list.", zh: "点「新建订单」，它会出现在列表最上方。" },
+        text: { en: "New order opens a payment request to run cases on. It appears at the top of the list.", zh: "新建订单会生成一笔待付款请求，用来运行各种情况，它会出现在列表最上方。" },
         page: "^/ops/scenarios",
         route: TO_SCENARIOS,
         target: "scen-new",
@@ -174,7 +174,7 @@ export const PARTS: Part[] = [
       {
         stage: 0,
         title: { en: "The buyer sends too little", zh: "买家少付了" },
-        text: { en: "Click Underpay (−25%).", zh: "点「少付（−25%）」。" },
+        text: { en: "Underpay (−25%) sends three quarters of the amount due.", zh: "「少付（−25%）」只付应付金额的四分之三。" },
         why: { en: "On-chain transfers can't be reversed, so the rule for each mistake is decided in advance rather than left to a support agent.", zh: "链上转账不可撤销，所以每种错误的处理规则要事先定好，不能留给客服临时判断。" },
         page: "^/ops/scenarios",
         route: TO_SCENARIOS,
@@ -184,7 +184,7 @@ export const PARTS: Part[] = [
       {
         stage: 1,
         title: { en: "The buyer tops up", zh: "买家补款" },
-        text: { en: "Click Top up remainder. Buyer view shows how much was still due.", zh: "点「补足差额」。「买家视角」里可以看到当时还差多少。" },
+        text: { en: "Top up remainder sends the rest. Buyer view shows what the buyer saw while money was still due.", zh: "「补足差额」付清剩下的部分。「买家视角」里能看到差额未付时买家看到的页面。" },
         why: { en: "Both transfers count toward the same order. If the buyer never tops up, the partial payment is refunded in full by default.", zh: "两笔转账合并计入同一个订单。如果买家一直不补，已付部分默认全额退回。" },
         page: "^/ops/scenarios",
         route: TO_SCENARIOS,
@@ -194,7 +194,7 @@ export const PARTS: Part[] = [
       {
         stage: 2,
         title: { en: "Another order", zh: "再建一笔订单" },
-        text: { en: "Click New order again.", zh: "再点一次「新建订单」。" },
+        text: { en: "A second order, for the next case.", zh: "再来一笔订单，用于下一种情况。" },
         page: "^/ops/scenarios",
         route: TO_SCENARIOS,
         target: "scen-new",
@@ -203,7 +203,7 @@ export const PARTS: Part[] = [
       {
         stage: 2,
         title: { en: "A flagged wallet pays", zh: "风险钱包付款" },
-        text: { en: "Click Payer on risk list.", zh: "点「付款人在风险名单上」。" },
+        text: { en: "Payer on risk list pays from a wallet on the screening list.", zh: "「付款人在风险名单上」让风险名单上的钱包来付这笔款。" },
         why: { en: "Screening runs before the money reaches the merchant's balance.", zh: "筛查发生在这笔钱进入商户余额之前。" },
         page: "^/ops/scenarios",
         route: TO_SCENARIOS,
@@ -213,7 +213,7 @@ export const PARTS: Part[] = [
       {
         stage: 3,
         title: { en: "Open the order", zh: "打开这笔订单" },
-        text: { en: "Click the order number to see what the merchant sees.", zh: "点订单号，看看商户看到的是什么。" },
+        text: { en: "The order number opens what the merchant sees.", zh: "点开订单号，就是商户看到的页面。" },
         page: "^/ops/scenarios",
         route: TO_SCENARIOS,
         target: "scen-order",
@@ -241,7 +241,7 @@ export const PARTS: Part[] = [
       {
         stage: 4,
         title: { en: "Make the compliance call", zh: "做出合规决定" },
-        text: { en: "Choose Keep frozen & file report, or Release (false positive).", zh: "选择「保持冻结并上报」或「放行（误报）」。" },
+        text: { en: "Compliance decides: keep it frozen and file a report, or release it as a false positive.", zh: "由合规团队决定：保持冻结并上报，或者作为误报放行。" },
         why: { en: "This call belongs to compliance, not the merchant.", zh: "这个决定属于合规团队，不属于商户。" },
         page: "^/ops/exceptions",
         route: { href: "/ops/exceptions", label: { en: "Open the exception queue", zh: "打开异常队列" } },
@@ -265,7 +265,7 @@ export const PARTS: Part[] = [
       {
         stage: 0,
         title: { en: "Refund the first order", zh: "退掉第一笔订单" },
-        text: { en: "Click Refund in full, then confirm. Any paid order that isn't settled works.", zh: "点「全额退款」并确认。其他未结算的已付款订单也可以。" },
+        text: { en: "Refund in full sends the payment back to the wallet that paid. Any paid order that isn't settled can be refunded.", zh: "「全额退款」把钱退回付款的钱包。任何已付款、未结算的订单都能退。" },
         why: { en: "There's nowhere to type another address, because “refund somewhere else” is a classic path for fraud and laundering. The cost: a buyer who paid from an exchange's shared wallet may not get the refund.", zh: "这里没有地方可以填别的地址，因为「退到另一个地址」是欺诈和洗钱的经典路径。代价是从交易所共用钱包付款的买家可能收不到退款。" },
         page: "^/merchant/orders",
         route: { href: "/merchant/orders", to: "first-order", label: { en: "Open the order", zh: "打开订单" } },
@@ -294,7 +294,7 @@ export const PARTS: Part[] = [
       {
         stage: 2,
         title: { en: "Run today's settlement", zh: "运行今日结算" },
-        text: { en: "Click Run today's settlement now. If nothing is available yet, wait a few minutes for the order you topped up.", zh: "点「立即运行今日结算」。如果提示还没有可结算的资金，再等几分钟，让补过款的订单到账。" },
+        text: { en: "Run today's settlement now converts everything available to SGD. If nothing is available yet, the order you topped up clears within a few minutes.", zh: "「立即运行今日结算」把所有可用资金换成新元。如果还没有可结算的资金，补过款的订单几分钟内就会到账。" },
         why: { en: "Once an order is settled its Refund button is gone, because that money has already left as SGD.", zh: "订单结算后退款按钮就没有了，因为这笔钱已经换成新元打出去了。" },
         page: "^/merchant/settlement",
         route: { href: "/merchant/settlement", label: { en: "Open settlement", zh: "打开结算页" } },

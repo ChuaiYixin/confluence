@@ -1,7 +1,7 @@
 // DEV-ONLY test wallet backend. Lets the payment page's wallet flow (connect → switch chain → sign → send) be
 // exercised end to end without a browser extension, using TEST_BUYER_PRIVATE_KEY from .env.
 // Disabled unless NEXT_PUBLIC_DEV_TEST_WALLET=1 and not a production build. Only signs USDC transfer() calls
-// and ownership messages; everything else is a read proxied to the RPC.
+// and plain messages; everything else is a read proxied to the RPC.
 import { NextResponse } from "next/server";
 import { privateKeyToAccount } from "viem/accounts";
 import { LIVE_CHAIN } from "@/config/chains";

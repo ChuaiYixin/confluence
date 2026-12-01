@@ -1,22 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { track } from "@/lib/track";
 import { LanguageSwitch, useT } from "@/i18n/client";
 import { useRouter } from "next/navigation";
-import { CreditCard, Gem, Info, Loader2, Lock, Minus, Plus, ShieldAlert } from "lucide-react";
+import { CreditCard, Gem, Loader2, Lock, Minus, Plus } from "lucide-react";
 import { COUNTRIES, MERCHANT, PRODUCTS, SHIPPING_CENTS, TESTNET_AMOUNT_DIVISOR } from "@/config/app";
 import { formatUsd } from "@/lib/money";
 import { UsdcIcon } from "@/components/icons";
 
-interface Props {
-  restricted: { code: string; reason: string }[];
-  travelRuleThresholdCents: number;
-  travelRuleThresholdSgd: number;
-  travelRuleSource: string;
-}
-
-export function CheckoutForm({ restricted, travelRuleThresholdCents, travelRuleThresholdSgd, travelRuleSource }: Props) {
+export function CheckoutForm() {
   const router = useRouter();
   const t = useT();
   const product = PRODUCTS[0];
@@ -26,8 +19,6 @@ export function CheckoutForm({ restricted, travelRuleThresholdCents, travelRuleT
     email: "jordan.lee@example.com",
     country: "US",
     shippingAddress: "1450 Market St, Apt 7, San Francisco, CA 94103",
-    residentialAddress: "",
-    dateOfBirth: "",
   });
   const [method, setMethod] = useState<"usdc" | "card">("usdc");
   const [submitting, setSubmitting] = useState(false);
@@ -47,10 +38,7 @@ export function CheckoutForm({ restricted, travelRuleThresholdCents, travelRuleT
 
   const subtotal = product.priceCents * qty;
   const total = subtotal + SHIPPING_CENTS;
-  const regionBlock = useMemo(() => restricted.find((r) => r.code === form.country), [restricted, form.country]);
-  const enhanced = total > travelRuleThresholdCents;
-  const usdcAvailable = !regionBlock;
-  const effectiveMethod = usdcAvailable ? method : "card";
+  const effectiveMethod = method;
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -126,22 +114,14 @@ export function CheckoutForm({ restricted, travelRuleThresholdCents, travelRuleT
           <section className="card p-6">
             <h2 className="text-base font-semibold">{t("Payment method")}</h2>
             <div className="mt-4 space-y-3">
-              {usdcAvailable ? (
-                <PayOption
-                  checked={effectiveMethod === "usdc"}
-                  onChange={() => setMethod("usdc")}
-                  icon={<UsdcIcon className="h-7 w-7" />}
-                  title={t("Pay with USDC")}
-                  subtitle={t("Base · no card fees, no chargebacks, settles in seconds")}
-                  badge={t("New")}
-                />
-              ) : (
-                // R16: restricted regions never see the USDC option.
-                <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                  {t("Stablecoin payment isn't available for your region.")}
-                </div>
-              )}
+              <PayOption
+                checked={effectiveMethod === "usdc"}
+                onChange={() => setMethod("usdc")}
+                icon={<UsdcIcon className="h-7 w-7" />}
+                title={t("Pay with USDC")}
+                subtitle={t("Base · no card fees, no chargebacks, settles in seconds")}
+                badge={t("New")}
+              />
               <PayOption
                 checked={effectiveMethod === "card"}
                 onChange={() => setMethod("card")}
@@ -152,40 +132,6 @@ export function CheckoutForm({ restricted, travelRuleThresholdCents, travelRuleT
               />
             </div>
 
-            {effectiveMethod === "usdc" && (
-              <div className="mt-5 rounded-xl border border-line bg-slate-50 p-4">
-                <div className="flex items-start gap-2 text-xs text-slate-600">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-                  <div>
-                    <p className="font-medium text-slate-700">
-                      {t(enhanced ? "Additional payer information required" : "Payer information")}
-                    </p>
-                    <p className="mt-0.5">
-                      {t("Regulated payment providers must pass payer details with crypto transfers (travel rule).")}{" "}
-                      {enhanced
-                        ? t("Orders above S${n} need a few more details.", { n: travelRuleThresholdSgd.toLocaleString() })
-                        : t("Your name and country above are enough for this order.")}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-400">{t("Threshold source: {source}.", { source: t(travelRuleSource) })}</p>
-                  </div>
-                </div>
-                {enhanced && (
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    <div className="sm:col-span-2">
-                      <label className="label">{t("Residential address")}</label>
-                      <input className="input" value={form.residentialAddress} onChange={set("residentialAddress")} required />
-                    </div>
-                    <div>
-                      <label className="label">{t("Date of birth")}</label>
-                      <input className="input" type="date" value={form.dateOfBirth} onChange={set("dateOfBirth")} required />
-                    </div>
-                    <p className="self-end text-[11px] text-slate-500">
-                      {t("You'll also sign a free message to prove you control the paying wallet.")}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
           </section>
         </div>
 

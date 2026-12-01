@@ -7,6 +7,7 @@ import { isValidElement, useEffect, useRef, useState, type ReactNode } from "rea
 import { usePathname } from "next/navigation";
 import { CHANGE_EVENT, LOCALE_EVENT } from "./flag";
 import { PAGES, type PageKey } from "./pages";
+import { detectLocale } from "./locale";
 
 type AsyncComponent = (props: Record<string, unknown>) => Promise<ReactNode>;
 
@@ -57,7 +58,7 @@ export function BrowserRender({ load, fallback, needsDb = true, deps = [], keepE
     const run = async () => {
       const my = ++seq.current;
       // The built HTML is already the English page; re-rendering it would only replay its entrance animation.
-      if (first && keepEnglishFallback && !/(?:^|; )locale=zh/.test(document.cookie)) {
+      if (first && keepEnglishFallback && detectLocale() === "en") {
         first = false;
         return;
       }
@@ -83,6 +84,10 @@ export function BrowserRender({ load, fallback, needsDb = true, deps = [], keepE
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
+  useEffect(() => {
+    // The page is now in the visitor's language: show it (see LOCALE_HEAD_SCRIPT).
+    if (node !== undefined) document.documentElement.classList.remove("locale-pending");
+  }, [node]);
   return <>{node === undefined ? (fallback ?? <Loading />) : node}</>;
 }
 

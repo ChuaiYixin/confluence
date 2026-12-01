@@ -17,11 +17,10 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
-import { useBalance, useConnect, useConnection, useConnectors, useDisconnect, useSignMessage, useSignTypedData, useSwitchChain, useWriteContract } from "wagmi";
+import { useBalance, useConnect, useConnection, useConnectors, useDisconnect, useSignTypedData, useSwitchChain, useWriteContract } from "wagmi";
 import { erc20Abi } from "viem";
 import { CHAINS, txUrl, type ChainKey } from "@/config/chains";
 import { formatUsdc, shortHex } from "@/lib/money";
-import { ownershipMessage } from "@/lib/ownership";
 import { TRANSFER_WITH_AUTHORIZATION_TYPES, usdcDomain, type Authorization } from "@/lib/eip3009-types";
 import { errorReason, track } from "@/lib/track";
 import type { PaymentView } from "@/lib/payments";
@@ -318,17 +317,14 @@ function WalletPay({ view, amountOnchain, remainder = false }: { view: PaymentVi
   const disconnect = useDisconnect();
   const switchChain = useSwitchChain();
   const write = useWriteContract();
-  const sign = useSignMessage();
   const signTyped = useSignTypedData();
   const eth = useBalance({ address, chainId: view.chainId as 84532, query: { enabled: !!address } });
   const [error, setError] = useState<string | null>(null);
-  const [verified, setVerified] = useState(view.walletVerified);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [gaslessBusy, setGaslessBusy] = useState(false);
   const [hasInjected, setHasInjected] = useState(true);
   useEffect(() => setHasInjected(!!(window as unknown as { ethereum?: unknown }).ethereum), []);
   const wrongChain = isConnected && chainId !== view.chainId;
-  const needsVerification = view.travelRuleTier === "enhanced" && !verified;
   const noGas = eth.data !== undefined && eth.data.value === 0n;
   const nominalAmount = formatUsdc(BigInt(amountOnchain) * BigInt(view.divisor));
 
@@ -349,22 +345,6 @@ function WalletPay({ view, amountOnchain, remainder = false }: { view: PaymentVi
     track(view.id, "error", { reason: errorReason(m) });
     setError(t(m.includes("User rejected") || m.includes("denied") ? "Request rejected in wallet." : m));
   };
-
-  async function verify() {
-    setError(null);
-    try {
-      const signature = await sign.mutateAsync({ message: ownershipMessage(view.id, address!) });
-      const res = await fetch(`/api/payments/${view.id}/verify-wallet`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ address, signature }),
-      });
-      if (!res.ok) throw new Error((await res.json()).error);
-      setVerified(true);
-    } catch (e) {
-      fail(e);
-    }
-  }
 
   async function pay() {
     setError(null);
@@ -479,15 +459,7 @@ function WalletPay({ view, amountOnchain, remainder = false }: { view: PaymentVi
         </span>
       </div>
 
-      {needsVerification ? (
-        <div className="rounded-xl bg-slate-50 p-4">
-          <p className="text-sm font-medium">{t("Step 1 · Prove you control this wallet")}</p>
-          <p className="mt-1 text-xs text-slate-500">{t("Required for orders above the travel-rule threshold. Signing is free and doesn't move funds.")}</p>
-          <button className="btn-secondary mt-3" onClick={verify} disabled={sign.isPending}>
-            {sign.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {t("Sign verification message")}
-          </button>
-        </div>
-      ) : submitted ? (
+      {submitted ? (
         <div className="rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
           <p className="flex items-center gap-2 font-medium">
             <Loader2 className="h-4 w-4 animate-spin" /> {t("Transaction sent — waiting for the network…")}

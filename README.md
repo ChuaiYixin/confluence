@@ -79,7 +79,8 @@ In the local app, flow 1 pays and flow 3 refunds about 1.20 test USDC on the rea
 | Chain watcher: detection, confirmations, reorg check, matching | **Real** (polls `eth_getLogs` on Base Sepolia) |
 | Refunds to the original address | **Real** testnet transfer (EIP-3009, gas paid by the platform) |
 | Webhooks with HMAC signatures and retries | **Real** HTTP, sent to a bundled merchant endpoint (`/api/webhook-receiver/webhook`) |
-| Address screening, region gating, travel-rule tiers | Wired into the flow, but uses **local demo lists** |
+| Address screening | Wired into the flow, but uses a **local demo list** |
+| Buyer-location gating (R16) and the enhanced travel-rule tier | **Removed** from the prototype on 2026-12-01 so anyone can try it; see [Known limitations](#known-limitations) |
 | USDC → SGD conversion and bank payout | **Simulated** |
 | Order history on the reconciliation page | **Simulated** seed data |
 | Anything a visitor does on the live site | Runs the real engine on an **in-browser chain model** ([details](#how-the-live-site-works)) |
@@ -199,8 +200,6 @@ USDC on Base Sepolia: `0x036CbD53842c5426634e7929541eC2318f3dCF7e`, verified aga
 ## Testnet demo walkthrough
 
 1. **Checkout:** open `/store`. Two earrings at $54 plus $12 shipping comes to $120. Leave the country as United States and click **Pay 120.00 USDC**.
-   - Switch the country to Indonesia and the USDC option disappears (R16).
-   - Raise the quantity above about $1,158 and the enhanced travel-rule fields appear.
 2. **Pay:** on `/pay/:id`, note the 15-minute timer, the chain picker (only Base Sepolia is selectable) and the large network banner. **Connect wallet**: MetaMask switches to Base Sepolia automatically. Click **Pay** and confirm. Alternatively, scan the QR code with a mobile wallet.
 3. **Confirming → success:** within a few seconds the page shows "Payment detected — confirming". After 10 blocks (about 2 seconds on Base Sepolia) it shows **Payment successful**, with the order number and a Basescan link.
 4. **Merchant:** `/merchant/orders/:id` shows the matched transfer, confirmations, fee, the travel-rule record and the timeline. The funds become **Available** once the block is posted to Ethereum L1 (the chain's `safe` head). The measured median was about 1.5 min (92 s over 5 real payments); see `/ops/metrics`.
@@ -230,7 +229,7 @@ USDC on Base Sepolia: `0x036CbD53842c5426634e7929541eC2318f3dCF7e`, verified aga
 | R13 | Full refund to the original address, re-screened first; buyer notified | `src/lib/refunds.ts`; buyer email is simulated |
 | R14 | Exception queue: under/over/late/non-USDC, each with a default action | `src/lib/engine.ts`, `src/lib/exceptions.ts`, `/ops/exceptions` |
 | R15 | Screening before funds reach the merchant; hits frozen | `src/lib/compliance.ts` `screenAddress`, `engine.ts` (`under_review`) |
-| R16 | Restricted regions don't see USDC; list editable by compliance | `/ops/compliance`, `CheckoutForm.tsx`, server check in `createCheckout` |
+| R16 | Restricted regions don't see USDC; list editable by compliance | **Removed 2026-12-01** (owner decision, so visitors from any country can try the flow) |
 | R17 | Partial refunds, multi-language checkout | Out of scope (v2), as in the PRD |
 | R18 | **Gasless checkout**: buyer signs, platform pays gas (EIP-3009) | `api/payments/[id]/gasless`, `PayClient.tsx` `payGasless` |
 | R19 | **Checkout funnel** and drop-off reasons | `src/lib/funnel.ts`, `/ops/metrics` |
@@ -253,13 +252,12 @@ PRD decisions that show up in the code:
 - **Gasless refunds via EIP-3009.** Circle's USDC implements `transferWithAuthorization`. The deposit address signs an EIP-712 authorisation, and the gas-sponsor wallet submits it and pays gas. Deposit addresses never need ETH, and nothing has to be swept before a refund. Returning a non-USDC token falls back to topping up gas first.
 - **SQLite via libsql** (`@libsql/client` + Drizzle) instead of better-sqlite3. better-sqlite3 needs a C++ toolchain on Windows; libsql ships prebuilt binaries through npm.
 - **Browser-extension wallets only** (wagmi `injected()`), which means no WalletConnect project ID. Mobile wallets use the EIP-681 QR code.
-- **Self-hosted wallet verification:** for enhanced-tier orders the buyer signs a free EIP-191 message proving control of the paying wallet (PRD 合规与风控).
 
 ## Testing
 
 `npm test` runs 35 offline tests against throwaway SQLite files. Transfers are injected through the same `ingestTransfer` entry point the scanner uses, and the chain head is set by hand, so no RPC or test funds are needed.
 
-- `tests/engine.test.ts` covers the PRD rules: one active request per order (R1), unique addresses (R7), region gating (R16), travel-rule tiers, exact/under/over/late/non-USDC/screened payments, duplicate log de-duplication, the expiry race, and L1-safe finality.
+- `tests/engine.test.ts` covers the PRD rules: one active request per order (R1), unique addresses (R7), any country and any order size can check out, exact/under/over/late/non-USDC/screened payments, duplicate log de-duplication, the expiry race, and L1-safe finality.
 - `tests/regressions.test.ts` pins the bugs found by an independent review pass. Examples: a late transfer taking over an in-progress payment, non-idempotent "refund in full", retrying non-failed refunds, money arriving on a refunded order, flagged extra payments, and settlement of funds that are mid-refund.
 - `tests/features.test.ts` covers gasless checkout rules, the funnel and the guided tour's automatic checks.
 - `tests/i18n.test.ts` checks that every string sent through the translator has a Chinese entry, and that translations keep their placeholders.
@@ -271,9 +269,10 @@ Beyond the offline tests, the real-testnet runs listed under [Verified on Base S
 
 - **Testnet only, no real funds.** There is no mainnet configuration, on purpose.
 - Only Base Sepolia is live. Ethereum Sepolia and Solana Devnet are display-only.
-- Screening uses a local demo list, not a sanctions or blockchain-analytics provider. Region gating uses the shipping country, not IP or KYC data.
+- Screening uses a local demo list, not a sanctions or blockchain-analytics provider.
+- **Removed on purpose (2026-12-01):** buyer-location gating (PRD R16) and the enhanced travel-rule tier (address, date of birth and a signed proof of wallet control above S$1,500). The PRD still requires both, and a production version would need them back. Every order keeps a basic payer record (name, country, email, paying wallet).
 - FX, bank payouts, whitelist 2FA and withdrawals are simulated. Platform fee (1.00%) and FX spread (0.30%) are illustrative numbers, not real pricing.
-- The travel-rule tiers follow MAS Notice PSN02 (last revised 30 June 2025), paragraphs 13.4 and 13.6. The prototype collects the fields but doesn't perform the identity verification the notice requires above S$1,500. Converting the threshold to USD uses a simulated rate.
+- The S$1,500 travel-rule threshold in the PRD follows MAS Notice PSN02 (last revised 30 June 2025), paragraphs 13.4 and 13.6.
 - No authentication on the dashboards or ops tools. On the live site each visitor has their own copy of the data in their browser.
 - Funds stay on the per-order deposit addresses; there's no treasury sweep. Watching stops 7 days after a request is created. After downtime the worker resumes at the chain tip, so new payments are seen right away, and rechecks the missed blocks in the background. Blocks older than the oldest watched request are not rechecked, since no deposit address existed yet.
 - Refunds of orders already converted to SGD are blocked: they would need a debit on the next payout, which isn't modelled.

@@ -298,3 +298,8 @@ tbody tr:hover {
     transform: none;
   }
 }
+
+/* Static site: a Chinese browser waits for the landing page to re-render in Chinese (src/static/locale.ts). */
+html.locale-pending body {
+  opacity: 0;
+}

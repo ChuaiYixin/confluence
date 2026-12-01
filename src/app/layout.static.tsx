@@ -7,6 +7,7 @@ import { GuideLauncher } from "@/guide/GuideLauncher";
 import { GuideOverlay } from "@/guide/GuideOverlay";
 import { GuideProvider } from "@/guide/GuideProvider";
 import { BRAND } from "@/config/brand";
+import { LOCALE_HEAD_SCRIPT } from "@/static/locale";
 import "./globals.css";
 
 // Funnel Display for headlines and the wordmark, Funnel Sans for text, Red Hat Mono for amounts, hashes and IDs.
@@ -41,7 +42,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${zhDisplay.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable} ${zhDisplay.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_HEAD_SCRIPT }} />
+      </head>
       <body className="min-h-screen font-sans antialiased">
         <BrowserLocaleProvider>
           <GuideProvider>

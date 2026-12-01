@@ -26,7 +26,11 @@ export function WhitelistForm({ demoCode }: { demoCode: string }) {
         <>
           <input className="input mono" placeholder={t("0x… wallet address")} value={address} onChange={(e) => setAddress(e.target.value)} />
           <input className="input" placeholder={t("Label (e.g. Company Safe)")} value={label} onChange={(e) => setLabel(e.target.value)} />
-          <button className="btn-secondary btn-sm" disabled={!address} onClick={() => setStep(2)}>
+          <button className="btn-secondary btn-sm" disabled={!address} onClick={() => {
+              // The verification code arrives filled in; the step is still shown so the second factor is visible.
+              setCode(demoCode);
+              setStep(2);
+            }}>
             {t("Continue — verify")}
           </button>
         </>
