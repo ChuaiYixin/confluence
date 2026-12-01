@@ -1,4 +1,4 @@
-# One USDC payment, end to end: a cross-border stablecoin checkout for a Singapore merchant
+# Confluence: one USDC payment, end to end, for a Singapore merchant
 
 > Numbers marked *measured* come from real Base Sepolia runs of the prototype (24 Oct 2026). Numbers marked *assumption* are portfolio targets, not data. Third-party figures name their source.
 
@@ -6,7 +6,7 @@
 
 A US shopper pays a Singapore store 120 USD in USDC. On testnet the buyer saw **"Payment successful" a median of 3.4 seconds after the transaction was mined**, every normal payment was **matched to its order automatically with zero manual steps**, and the merchant's funds became **available a median of 92 seconds after mining**, once the block was posted to Ethereum L1. (*Measured* on Base Sepolia, n = 5 real payments at the time of writing; see `/ops/metrics`.) Refunds, under/over/late payments, wrong tokens and flagged wallets each have a pre-agreed default and a one-click path. The buyer doesn't even need ETH: a **gasless checkout** lets them sign once while the platform pays the network fee.
 
-[Prototype screenshots](screenshots/) · [PRD](PRD.md) · [Code](../README.md)
+[Live site](https://confluence.umaoni.cn) · [Screenshots](screenshots/) · [PRD (English)](PRD.en.md) · [PRD (中文)](PRD.md) · [Code](../README.md)
 
 ## 2. The problem
 

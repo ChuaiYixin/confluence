@@ -79,7 +79,7 @@ export default async function MetricsPage() {
             <p className="flex items-center gap-2 text-xs font-medium text-slate-500">
               {t(c.name)}
             </p>
-            <p className="mt-2 text-3xl font-bold tabular-nums">{c.value}</p>
+            <p className="mt-2 font-heading text-3xl font-bold tabular-nums">{c.value}</p>
             <p className="text-xs text-slate-400">{c.n}</p>
             <dl className="mt-3 space-y-1 border-t border-line pt-3 text-xs text-slate-600">
               <div>

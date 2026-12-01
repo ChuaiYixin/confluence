@@ -20,7 +20,7 @@ export function FlowProgress({ part, reached, started = true, labels = true }: {
   return (
     <div className="relative w-full" role="img" aria-label={part.stages.map((s) => pick(s, locale)).join(" → ")}>
       <div className="absolute top-3 h-0.5 rounded-full bg-slate-200" style={{ left: `${inset}%`, right: `${inset}%` }}>
-        <div className="h-full rounded-full bg-brand shadow-[0_0_10px_rgba(198,255,74,0.7)] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: `${fill * 100}%` }} />
+        <div className="h-full rounded-full bg-brand shadow-[0_0_10px_color-mix(in_srgb,var(--color-brand)_70%,transparent)] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: `${fill * 100}%` }} />
       </div>
       <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
         {part.stages.map((s, i) => {

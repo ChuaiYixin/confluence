@@ -27,7 +27,8 @@ import { errorReason, track } from "@/lib/track";
 import type { PaymentView } from "@/lib/payments";
 import { ExplorerLink } from "@/components/ui";
 import { ChainDot, UsdcIcon } from "@/components/icons";
-import { useT } from "@/i18n/client";
+import { LanguageSwitch, useT } from "@/i18n/client";
+import { IS_STATIC } from "@/static/flag";
 
 const TERMINAL = new Set(["succeeded", "refunded", "expired", "expired_refund"]);
 
@@ -80,9 +81,12 @@ export function PayClient({ initial }: { initial: PaymentView }) {
             <p className="text-xs text-slate-500">{t("Paying")}</p>
             <p className="font-semibold">{view.merchant}</p>
           </div>
-          <div className="text-right">
-            <p className="text-xs text-slate-500">{t("Order")}</p>
-            <p className="mono font-semibold">{view.orderId}</p>
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <p className="text-xs text-slate-500">{t("Order")}</p>
+              <p className="mono font-semibold">{view.orderId}</p>
+            </div>
+            <LanguageSwitch />
           </div>
         </div>
       </header>
@@ -157,7 +161,7 @@ function AwaitingPayment({ view, remainingMs }: { view: PaymentView; remainingMs
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-slate-500">{t("Amount due")}</p>
-            <p className="mt-1 flex flex-wrap items-center gap-2 text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+            <p className="mt-1 flex flex-wrap items-center gap-2 font-heading text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
               <UsdcIcon className="h-8 w-8" /> {formatUsdc(view.amountMicros)} <span className="text-xl font-semibold text-slate-400">USDC</span>
             </p>
             {view.divisor > 1 && (
@@ -177,7 +181,7 @@ function AwaitingPayment({ view, remainingMs }: { view: PaymentView; remainingMs
         <ChainDot chainKey={view.chainKey} className="h-7 w-7 shrink-0 rounded-full ring-2 ring-white/60" />
         <div>
           <p className="text-[10px] uppercase tracking-widest text-white/70 sm:text-[11px]">{t("Send on this network only")}</p>
-          <p className="whitespace-nowrap text-xl font-bold tracking-tight">{chain.name.toUpperCase()}</p>
+          <p className="whitespace-nowrap font-heading text-xl font-bold tracking-tight">{chain.name.toUpperCase()}</p>
         </div>
         <p className="basis-full text-[11px] leading-snug text-white/80 sm:ml-auto sm:max-w-[200px] sm:basis-auto sm:text-right">
           {t("USDC sent on any other network can't be recovered.")}
@@ -214,7 +218,7 @@ function Underpaid({ view, remainingMs }: { view: PaymentView; remainingMs: numb
           <p className="flex items-center gap-1.5 text-sm font-semibold text-amber-800">
             <AlertTriangle className="h-4 w-4" /> {t("Partial payment received")}
           </p>
-          <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">
+          <p className="mt-2 font-heading text-3xl font-bold tracking-tight tabular-nums">
             {nominal(view, view.remainingOnchain)} <span className="text-lg text-slate-500">{t("USDC still due")}</span>
           </p>
           <p className="mt-1 text-sm text-slate-600">
@@ -254,7 +258,7 @@ function Confirming({ view }: { view: PaymentView }) {
           <span>{t("about {n} s left", { n: Math.max(2, Math.ceil(left * view.blockTimeSec)) })}</span>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full animate-sheen rounded-full bg-[linear-gradient(90deg,#c6ff4a,#efffc2,#c6ff4a)] bg-[length:200%_100%] transition-all duration-700" style={{ width: `${Math.max(6, pct)}%` }} />
+          <div className="h-full animate-sheen rounded-full bg-[linear-gradient(90deg,var(--color-brand),var(--color-brand-dark),var(--color-brand))] bg-[length:200%_100%] transition-all duration-700" style={{ width: `${Math.max(6, pct)}%` }} />
         </div>
       </div>
       <p className="mt-4">{t("You can close this page — we'll email you when it's confirmed.")}</p>
@@ -419,6 +423,7 @@ function WalletPay({ view, amountOnchain, remainder = false }: { view: PaymentVi
   if (!isConnected) {
     return (
       <div data-guide="pay-connect">
+        {!IS_STATIC && (
         <button
           className="btn-primary w-full py-3 text-base"
           disabled={connect.isPending}
@@ -430,20 +435,22 @@ function WalletPay({ view, amountOnchain, remainder = false }: { view: PaymentVi
           {connect.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />}
           {t("Connect browser wallet")}
         </button>
-        {!hasInjected && (
+        )}
+        {!IS_STATIC && !hasInjected && (
           <p className="mt-3 text-sm text-slate-500">
             {t("No browser wallet detected. Install MetaMask (or another extension wallet), or use the QR code tab with a mobile wallet.")}
           </p>
         )}
         {connectors.find((c) => c.id === "devTestWallet") && (
           <button
-            className="btn-secondary mt-3 w-full"
+            className={IS_STATIC ? "btn-primary w-full py-3 text-base" : "btn-secondary mt-3 w-full"}
             disabled={connect.isPending}
             onClick={() => {
               setError(null);
               connect.mutateAsync({ connector: connectors.find((c) => c.id === "devTestWallet")! }).catch(fail);
             }}
           >
+            {IS_STATIC && (connect.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />)}
             {t("Use built-in wallet")}
           </button>
         )}

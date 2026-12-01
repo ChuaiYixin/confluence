@@ -197,7 +197,7 @@ function Spotlight({ part, index }: { part: Part; index: number }) {
         style={{ top: pos.top, left: pos.left, visibility: pos.top < -100 ? "hidden" : "visible" }}
       >
         {pos.side && <Arrow side={pos.side} offset={pos.arrow} />}
-        <div key={index} className="animate-pop rounded-2xl border border-brand/50 bg-[#14171e] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.7),0_0_40px_rgba(198,255,74,0.12)]">
+        <div key={index} className="animate-pop rounded-2xl border border-brand/50 bg-[#14171e] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.7),0_0_40px_color-mix(in_srgb,var(--color-brand)_12%,transparent)]">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-brand">{t("Step {i} of {total}", { i: index + 1, total: part.steps.length })}</p>
           <h2 className="mt-1.5 text-base font-semibold text-ink">{pick(step.title, locale)}</h2>
           <p className="mt-1.5 text-sm text-slate-700">{pick(step.text, locale)}</p>
@@ -239,7 +239,7 @@ function Arrow({ side, offset }: { side: "top" | "bottom" | "left" | "right"; of
 function Modal({ children }: { children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-[1100] grid animate-[page-in_0.3s_ease-out] place-items-center overflow-y-auto bg-[rgba(2,3,6,0.82)] p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="w-full max-w-lg animate-pop rounded-3xl border border-slate-300 bg-[#101218] p-7 shadow-[0_30px_90px_rgba(0,0,0,0.8),0_0_60px_rgba(198,255,74,0.1)]">{children}</div>
+      <div className="w-full max-w-lg animate-pop rounded-3xl border border-slate-300 bg-[#101218] p-7 shadow-[0_30px_90px_rgba(0,0,0,0.8),0_0_60px_color-mix(in_srgb,var(--color-brand)_10%,transparent)]">{children}</div>
     </div>
   );
 }
@@ -256,7 +256,7 @@ function Welcome() {
   return (
     <Modal>
       <Logo />
-      <h2 className="mt-5 text-2xl font-bold tracking-tight">{t("Welcome. Let's run your first payment.")}</h2>
+      <h2 className="mt-5 font-display text-2xl font-bold tracking-tight">{t("Welcome. Let's run your first payment.")}</h2>
       <p className="mt-2 text-sm text-slate-600">{t("Three short flows take you from a buyer's checkout to your bank statement. We'll point at each thing to click.")}</p>
       <ol className="mt-5 space-y-2">
         {PARTS.map((p, i) => (
@@ -298,7 +298,7 @@ function PartComplete({ part }: { part: Part }) {
           <Sparkles className="h-7 w-7 text-brand" />
         )}
       </div>
-      <h2 className="mt-4 text-2xl font-bold tracking-tight">{next ? pick(part.title, locale) : t("You're all set")}</h2>
+      <h2 className="mt-4 font-display text-2xl font-bold tracking-tight">{next ? pick(part.title, locale) : t("You're all set")}</h2>
       <p className="mt-1.5 text-sm text-slate-600">{next ? t("Done. Next up: {title}.", { title: pick(next.title, locale) }) : t("You've taken a payment, handled what can go wrong, and followed the money to the bank.")}</p>
       <div className="mt-6 rounded-2xl border border-line bg-slate-50 px-3 py-4">
         <FlowProgress part={part} reached={part.steps.length} />

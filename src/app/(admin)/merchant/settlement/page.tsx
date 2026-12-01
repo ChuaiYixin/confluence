@@ -67,7 +67,7 @@ export default async function SettlementPage() {
         <div className="grid gap-4 lg:grid-cols-3">
           <section className="card p-6">
             <p className="text-xs font-medium text-slate-500">{t("USDC balance available")}</p>
-            <p className="mt-2 text-3xl font-bold tabular-nums">
+            <p className="mt-2 font-heading text-3xl font-bold tabular-nums">
               {formatUsdc(holdable)} <span className="text-base text-slate-400">USDC</span>
             </p>
             <p className="mt-1 text-xs text-slate-500">{t("{n} USDC withdrawn so far", { n: formatUsdc(withdrawn) })}</p>

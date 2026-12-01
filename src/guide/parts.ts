@@ -1,6 +1,7 @@
 // The first-run tour: three flows, each made of steps. Each step points at one element on one page.
 // Both languages live here because this is long-form text.
 import type { Locale } from "@/i18n/core";
+import { IS_STATIC } from "@/static/flag";
 
 export interface Text {
   en: string;
@@ -86,7 +87,9 @@ export const PARTS: Part[] = [
       {
         stage: 1,
         title: { en: "Connect a wallet", zh: "连接钱包" },
-        text: { en: "Use the built-in wallet if you see it, otherwise MetaMask.", zh: "有「使用内置钱包」就点它，没有就用 MetaMask。" },
+        text: IS_STATIC
+          ? { en: "Click Use built-in wallet.", zh: "点「使用内置钱包」。" }
+          : { en: "Use the built-in wallet if you see it, otherwise MetaMask.", zh: "有「使用内置钱包」就点它，没有就用 MetaMask。" },
         why: { en: "Every order gets its own deposit address, so a transfer matches its order without a memo or a special amount.", zh: "每笔订单都有专用收款地址，所以转账不用填备注、也不用付特殊金额就能对上订单。" },
         page: "^/pay/",
         route: { href: "/store", to: "request", label: { en: "Open the payment page", zh: "打开付款页" } },

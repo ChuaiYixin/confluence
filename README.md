@@ -1,10 +1,12 @@
-# Quayline — USDC checkout prototype for a Singapore merchant
+# Confluence — USDC checkout for a Singapore merchant
 
 **A buyer in the US pays a Singapore store 120 USD in USDC on Base Sepolia. The payment is matched to the order automatically, pushed to the merchant by webhook, settled to SGD daily, and reconciled three ways. Refunds and every exception path are built in.**
 
 > ⚠️ **This prototype connects to testnets only and does not process real funds.** The merchant ("Atelier Kelong") and the payment service provider are fictional. FX conversion and bank credits are simulated and labelled as such in the UI.
 
-Part of a product-management portfolio. The product requirements are in [`docs/PRD.md`](docs/PRD.md) (Chinese), with requirement IDs traced in the [table below](#requirement-traceability). The interface switches between English and 中文 from the control in the bottom-right corner. The app is written as a finished product, called Quayline, so its screens carry no testnet labels. This README is the place that says what is real and what is simulated. New here? Open the dashboard and follow the [guided tour](#guided-tour).
+**Live site: [confluence.umaoni.cn](https://confluence.umaoni.cn)**. Open the dashboard and follow the [guided tour](#guided-tour). Nothing to install, and nothing you do there moves real money ([how the live site works](#how-the-live-site-works)).
+
+Part of a product-management portfolio. The product requirements are in [`docs/PRD.md`](docs/PRD.md) (Chinese) and [`docs/PRD.en.md`](docs/PRD.en.md) (English), with requirement IDs traced in the [table below](#requirement-traceability). The interface switches between English and 中文 from the control in the bottom-right corner. The app is written as a finished product, called Confluence, so its screens carry no testnet labels. This README is the place that says what is real and what is simulated.
 
 ---
 
@@ -21,6 +23,20 @@ Exception paths, also on the real testnet:
 
 - **Underpay → top-up** (`ORD-94067`): paid 0.90 → status *underpaid, 0.30 due* → topped up 0.30 → *succeeded* with both transfers summed. [0.90](https://sepolia.basescan.org/tx/0x289b006e31152c5a43df37d8fa0e4ba9fd199b750cf6c1032e16c5bcbbe14b02) · [0.30](https://sepolia.basescan.org/tx/0x44214d94a5fcf42dad0fb3bc19e71caa8dd4033909abac4bfa4b059ec3847ee5)
 - **Overpay** (`ORD-33711`): paid 1.32 for a 1.20 order → order *succeeded* and the 0.12 excess was refunded automatically. [payment](https://sepolia.basescan.org/tx/0x7b9e5438e9f4bcfb195d88c8ed0fe993d6552c89262672955c7152b21a550662) · [excess refund](https://sepolia.basescan.org/tx/0xe3c75de0d548759ed80316e6262461b32decc376dc41383a31db82d67a13f350)
+
+## How the live site works
+
+The live site is a static export: plain files on a CDN, no server. The whole app runs in the visitor's browser.
+
+- **The same code.** Pages, API route handlers, the payment engine, refunds, webhooks and the guided tour are the code the local app runs. `npm run build:static` swaps three things underneath them (see `src/static/`):
+  - **Database:** SQLite compiled to WebAssembly (sql.js) instead of the libsql server client. It is saved to the visitor's IndexedDB, so their orders survive reloads.
+  - **Chain:** a small in-browser model of the chain behind a JSON-RPC interface. Blocks advance every 0.2 s, and the L1-safe head trails by about 30 s. The engine's scanner reads `Transfer` logs from it exactly as it reads Base Sepolia.
+  - **API calls:** `/api/*` requests are answered in the page by the app's own route handlers.
+- **Starting data** is a copy of the local database after the real Base Sepolia runs: the orders, payments, refunds and settlements listed under [Verified on Base Sepolia](#verified-on-base-sepolia). Their transaction links open the public explorer. Timestamps are moved forward so the history ends today.
+- **What a visitor does** (check out, pay with the built-in wallet, refund, settle) happens on the in-browser chain, so it has no public explorer page and is shown without a link. The built-in wallet holds a key generated in the visitor's browser. It signs a real EIP-3009 authorisation, checked by the same verifier as in the local app.
+- **Amounts** move 1:1 on the in-browser chain. The real testnet runs paid 1/100 of the order value, because the faucet limits how much test USDC there is, and those orders still show their on-chain amount.
+
+To run the real thing against Base Sepolia, use the local app ([Run it locally](#run-it-locally-windows--powershell-macos-linux)).
 
 ## Screenshots
 
@@ -52,7 +68,7 @@ The homepage is the product's landing page; the dashboard is at `/merchant`. The
 | 2. Handle a payment that goes wrong | Underpay and top up; pay from a flagged wallet | Rules for irreversible mistakes, and what each role gets to see |
 | 3. Refund, settle and reconcile | Refund, run the SGD settlement, read reconciliation | Why refunds only go to the original address, and what the merchant needs after the USDC arrives |
 
-Flow 1 pays and flow 3 refunds about 1.20 test USDC on the real testnet. Flow 2 uses Scenarios, which injects simulated transfers. The FX and bank legs in flow 3 are simulated.
+In the local app, flow 1 pays and flow 3 refunds about 1.20 test USDC on the real testnet; on the live site both happen on the in-browser chain. Flow 2 uses Scenarios, which injects simulated transfers. The FX and bank legs in flow 3 are simulated.
 
 ## What's real and what's simulated
 
@@ -66,6 +82,7 @@ Flow 1 pays and flow 3 refunds about 1.20 test USDC on the real testnet. Flow 2 
 | Address screening, region gating, travel-rule tiers | Wired into the flow, but uses **local demo lists** |
 | USDC → SGD conversion and bank payout | **Simulated** |
 | Order history on the reconciliation page | **Simulated** seed data |
+| Anything a visitor does on the live site | Runs the real engine on an **in-browser chain model** ([details](#how-the-live-site-works)) |
 | Scenarios page, `/ops/scenarios` (under/over/late/non-USDC/screening hit) | **Simulated** transfers fed through the real pipeline |
 | Landing page figures (~3 s, under 5 min) | **Measured on testnet** (medians in `docs/PRD-additions.md`, plus runs on 2026-11-06 that took 2–5 min); pricing is **illustrative** |
 | The company and its pricing | **Fictional.** The landing page claims no licence, customers or volumes |
@@ -161,11 +178,14 @@ Other scripts:
 | `npm run pay:test -- <paymentRequestId> [amount]` | Pay a request from the test buyer (real testnet tx) |
 | `npm run db:reset` | Wipe and re-seed the database (stop `dev` first) |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Offline state-machine tests (no RPC or funds needed) |
+| `npm test` | Offline state-machine tests (no RPC or funds needed), plus the live-site test below |
+| `npm run demo:db` | Build the live site's starting data (`public/demo/seed.db`) from a local database of real runs |
+| `npm run build:static` | Build the live site into `./out` |
+| `npm run serve:static` | Serve `./out` on http://localhost:3300 with the host's rewrites |
 
-### Dev-only test wallet (no MetaMask needed)
+### Built-in wallet (no MetaMask needed)
 
-Set `NEXT_PUBLIC_DEV_TEST_WALLET=1` in `.env` and restart `npm run dev`. The payment page then shows a dashed **"Use test wallet (dev only)"** button. It's an EIP-1193 provider plugged into wagmi's `injected` connector, so the page runs exactly the code path MetaMask would: connect → switch chain → `transfer()` → wait, plus the ownership signature for large orders. Signing happens server-side with `TEST_BUYER_PRIVATE_KEY`. The route refuses anything except USDC `transfer()` calls, USDC transfer authorisations and ownership messages, and it's disabled in production builds. The real-wallet path is identical apart from the provider.
+Set `NEXT_PUBLIC_DEV_TEST_WALLET=1` in `.env` and restart `npm run dev`. The payment page then shows a **Use built-in wallet** button. It's an EIP-1193 provider plugged into wagmi's `injected` connector, so the page runs exactly the code path MetaMask would: connect → switch chain → `transfer()` → wait, plus the ownership signature for large orders. Signing happens server-side with `TEST_BUYER_PRIVATE_KEY`. The route refuses anything except USDC `transfer()` calls, USDC transfer authorisations and ownership messages, and it's disabled in production builds. The real-wallet path is identical apart from the provider.
 
 ### Getting testnet funds
 
@@ -237,12 +257,13 @@ PRD decisions that show up in the code:
 
 ## Testing
 
-`npm test` runs 34 offline tests against throwaway SQLite files. Transfers are injected through the same `ingestTransfer` entry point the scanner uses, and the chain head is set by hand, so no RPC or test funds are needed.
+`npm test` runs 35 offline tests against throwaway SQLite files. Transfers are injected through the same `ingestTransfer` entry point the scanner uses, and the chain head is set by hand, so no RPC or test funds are needed.
 
 - `tests/engine.test.ts` covers the PRD rules: one active request per order (R1), unique addresses (R7), region gating (R16), travel-rule tiers, exact/under/over/late/non-USDC/screened payments, duplicate log de-duplication, the expiry race, and L1-safe finality.
 - `tests/regressions.test.ts` pins the bugs found by an independent review pass. Examples: a late transfer taking over an in-progress payment, non-idempotent "refund in full", retrying non-failed refunds, money arriving on a refunded order, flagged extra payments, and settlement of funds that are mid-refund.
 - `tests/features.test.ts` covers gasless checkout rules, the funnel and the guided tour's automatic checks.
 - `tests/i18n.test.ts` checks that every string sent through the translator has a Chinese entry, and that translations keep their placeholders.
+- `tests/static.test.ts` runs the live site's stack in Node (sql.js, the chain model, the real route handlers): checkout, a gasless payment signed by a fresh key, success, funds available, refund and settlement.
 
 Beyond the offline tests, the real-testnet runs listed under [Verified on Base Sepolia](#verified-on-base-sepolia) exercise the same paths end to end.
 
@@ -253,7 +274,7 @@ Beyond the offline tests, the real-testnet runs listed under [Verified on Base S
 - Screening uses a local demo list, not a sanctions or blockchain-analytics provider. Region gating uses the shipping country, not IP or KYC data.
 - FX, bank payouts, whitelist 2FA and withdrawals are simulated. Platform fee (1.00%) and FX spread (0.30%) are illustrative numbers, not real pricing.
 - The travel-rule tiers follow MAS Notice PSN02 (last revised 30 June 2025), paragraphs 13.4 and 13.6. The prototype collects the fields but doesn't perform the identity verification the notice requires above S$1,500. Converting the threshold to USD uses a simulated rate.
-- No authentication on the dashboards or ops tools.
+- No authentication on the dashboards or ops tools. On the live site each visitor has their own copy of the data in their browser.
 - Funds stay on the per-order deposit addresses; there's no treasury sweep. Watching stops 7 days after a request is created. After downtime the worker resumes at the chain tip, so new payments are seen right away, and rechecks the missed blocks in the background. Blocks older than the oldest watched request are not rechecked, since no deposit address existed yet.
 - Refunds of orders already converted to SGD are blocked: they would need a debit on the next payout, which isn't modelled.
 - Native ETH sent to a deposit address isn't detected (only ERC-20 `Transfer` events are).
@@ -273,10 +294,11 @@ src/
   db/                 Drizzle schema, client, migrations runner
   i18n/               language switch and Chinese translations
   guide/              the three-flow guided tour: steps, automatic checks, spotlight overlay, progress rail
+  static/             live-site runtime: in-browser database, chain model, /api dispatcher, browser page renderer
   lib/                engine (scanner + state machine), refunds, webhooks, compliance,
                       settlement, reconciliation, simulator, seed data
 worker/index.ts       chain worker loop
-scripts/              setup, reset, wallets, pay:test, fund:sponsor
+scripts/              setup, reset, wallets, pay:test, fund:sponsor, demo:db, build:static, serve:static
 tests/                offline state-machine + regression tests (node:test via tsx)
 drizzle/              SQL migrations
 docs/                 PRD (+ PRD-additions R18–R19), case study, screenshots

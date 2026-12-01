@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/db/client": ["./src/static/db.ts"],
+      "@/i18n/server": ["./src/static/i18n-server.ts"],
+      "@/*": ["./src/*"]
+    }
+  }
+}

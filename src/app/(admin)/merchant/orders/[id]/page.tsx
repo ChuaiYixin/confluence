@@ -31,7 +31,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="mono flex flex-wrap items-center gap-3 text-2xl font-bold">
+          <h1 className="flex flex-wrap items-center gap-3 font-heading text-2xl font-bold tracking-tight">
             {order.id}
             <span data-guide="order-badges" className="flex flex-wrap items-center gap-2 font-sans">
               {pr && <PrStatusBadge status={pr.status} />}

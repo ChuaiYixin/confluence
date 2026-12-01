@@ -1,5 +1,7 @@
 # PRD：稳定币跨境收款结账（作品 1）
 
+> 英文版：[PRD.en.md](PRD.en.md)
+
 2026-10-23 · Yixin
 
 > 原文在 Claude 文档里：https://claude.ai/artifact/NFr6QYn4WzgDMqNQuA8jgw ，本文件是导出版。两者不一致时以 Yixin 最新的说明为准。
@@ -174,8 +176,8 @@ flowchart LR
 
 这一节只列出影响产品设计的点，完整分析放在作品 2。以下不是法律意见。
 
-- **新加坡的旅行规则**：按 MAS 的 PSN02 通知，数字支付代币服务商之间的转账无论金额都要传递付款方和收款方信息，超过 1500 新元时要传递更完整的信息 [Notabene](https://notabene.id/world/singapore)。这意味着结账页要能收集买家信息，并按金额分层。
-- **自托管钱包**：同一来源显示，和自托管钱包的交易不适用旅行规则，但属于高风险，应做加强尽调，包括验证客户确实控制该钱包。产品上可以用“连接钱包并签名”顺带完成这一验证，这也是 R3 优先推荐连接钱包的原因之一。
+- **新加坡的旅行规则**：按 MAS 的 PSN02 通知，数字支付代币服务商之间的转账无论金额都要传递付款方和收款方信息，超过 1500 新元时要传递更完整的信息 [Notabene](https://notabene.id/world/singapore)。1,500 新元门槛已对照 [MAS Notice PSN02](https://www.mas.gov.sg/-/media/amld-amendments---30-june-2025/mas-notice-psn02.pdf) 原文核实（2025 年 6 月 30 日最后修订版，第 13.4 和 13.6 段；超过门槛时，通知还要求核验付款方身份）。这意味着结账页要能收集买家信息，并按金额分层。
+- **自托管钱包**：同一来源（Notabene）显示，和自托管钱包的交易不适用旅行规则，但属于高风险，应做加强尽调，包括验证客户确实控制该钱包。产品上可以用“连接钱包并签名”顺带完成这一验证，这也是 R3 优先推荐连接钱包的原因之一。
 - **买家所在地**：部分市场限制加密资产支付，对应 R16 的准入名单。
 - **制裁筛查**：付款和退款地址都要筛查，对应 R13 和 R15。
 - **牌照**：在新加坡提供这类服务，需要在支付服务法下取得相应牌照；模拟中假设“我们”已持牌。
@@ -209,7 +211,7 @@ flowchart LR
 | 汇率 | 发卡行或收单行换汇，含点差 | 买家侧无换汇，商户侧按结算汇率换新元 |
 | 主要失败原因 | 风控拒绝、余额不足 | 转错链、金额不对、没有代币付手续费 |
 
-费用参照来自 [Eco](https://eco.com/support/en/articles/15083174-stripe-stablecoin-payments-2026) 对 Stripe 定价的整理，只用来说明量级，不是本产品的定价。
+费用参照最初来自 [Eco](https://eco.com/support/en/articles/15083174-stripe-stablecoin-payments-2026) 对 Stripe 定价的整理。2026-12-01 已对照 Stripe 官方美国价目页 [stripe.com/pricing](https://stripe.com/pricing) 核实：稳定币收款为“交易额的 1.5%（以美元计）”，包含换成法币、钱包与反洗钱筛查、欺诈防护和代付 Gas；国内卡为 2.9% 加 30 美分，国际卡另加 1.5%，需要换汇再加 1%。这些是美国商户的标准价。按 [Stripe 稳定币收款文档](https://docs.stripe.com/payments/stablecoin-payments)，能开通稳定币收款的商户所在地是美国（欧盟、香港、墨西哥、瑞士为内测），没有列出新加坡。这些数字只用来说明量级，不是本产品的定价。
 
 ## 原型范围
 
@@ -249,6 +251,9 @@ flowchart LR
 
 ## 来源
 
-- [Eco：Stripe 稳定币收款 2026 整理](https://eco.com/support/en/articles/15083174-stripe-stablecoin-payments-2026)（第三方整理，待用 Stripe 官方文档核实）
-- [Notabene：新加坡旅行规则](https://notabene.id/world/singapore)（待用 MAS PSN02 原文核实）
+- [Eco：Stripe 稳定币收款 2026 整理](https://eco.com/support/en/articles/15083174-stripe-stablecoin-payments-2026)（第三方整理。其中的费率，稳定币 1.5%、卡 2.9% 加 0.30 美元，已于 2026-12-01 对照 Stripe 官方美国价目页核实，见下一条）
+- [Stripe 价目页（美国）](https://stripe.com/pricing)：稳定币为交易额的 1.5%（以美元计）；国内卡 2.9% 加 30 美分，国际卡另加 1.5%，需要换汇再加 1%（2026-12-01 核实；本机访问会跳到马来西亚版，核对的是 Internet Archive 2026-11-30 存档的美国版）
+- [Stripe 文档：Stablecoin payments](https://docs.stripe.com/payments/stablecoin-payments)：可开通的商户所在地；退款一律以稳定币退回买家的原钱包
+- [Notabene：新加坡旅行规则](https://notabene.id/world/singapore)（1,500 新元门槛已对照 MAS PSN02 原文核实，见下一条；自托管钱包的说法在 PSN02 里没有，仍只有 Notabene 这一个来源）
+- [MAS Notice PSN02](https://www.mas.gov.sg/-/media/amld-amendments---30-june-2025/mas-notice-psn02.pdf)（2024 年 4 月 2 日发布，2025 年 6 月 30 日最后修订）：第 13.4 段规定不超过 1,500 新元的转账，第 13.6 段规定超过 1,500 新元的转账
 - [BeInCrypto：印尼央行禁止加密货币用于支付](https://beincrypto.com/indonesian-bank-prohibits-cryptocurrency-payment-tool/)

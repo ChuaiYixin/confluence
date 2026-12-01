@@ -4,6 +4,7 @@ import { Logo } from "@/components/ui";
 import { Reveal } from "@/components/Reveal";
 import { PLATFORM_FEE_BPS, SIMULATED_FX, TRAVEL_RULE } from "@/config/app";
 import { getT } from "@/i18n/server";
+import { LanguageSwitch } from "@/i18n/client";
 import type { TFn } from "@/i18n/core";
 
 const NAV = [
@@ -44,7 +45,7 @@ export default async function Home() {
       <div className="pointer-events-none absolute left-1/2 top-[-260px] h-[620px] w-[900px] -translate-x-1/2 rounded-full bg-brand/15 blur-[130px]" />
 
       <header className="sticky top-0 z-40 border-b border-transparent backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-5">
           <Link href="/">
             <Logo />
           </Link>
@@ -55,9 +56,14 @@ export default async function Home() {
               </a>
             ))}
           </nav>
-          <Link href="/merchant" className="btn-secondary btn-sm">
-            {t("Open dashboard")} <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-2">
+            <LanguageSwitch />
+            <Link href="/merchant" className="btn-secondary btn-sm whitespace-nowrap">
+              <span className="hidden sm:inline">{t("Open dashboard")}</span>
+              <span className="sm:hidden">{t("Dashboard")}</span>
+              <ArrowUpRight className="hidden h-3.5 w-3.5 sm:block" />
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -99,7 +105,7 @@ export default async function Home() {
               [`${(PLATFORM_FEE_BPS / 100).toFixed(2)}%`, "Per payment, no chargebacks"],
             ].map(([value, label], i) => (
               <Reveal key={label} delay={i * 70} className="py-8 sm:px-4">
-                <dd className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{value}</dd>
+                <dd className="font-heading text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{value}</dd>
                 <dt className="mt-1 text-sm text-slate-500">{t(label)}</dt>
               </Reveal>
             ))}
@@ -133,7 +139,7 @@ export default async function Home() {
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f, i) => (
               <Reveal key={f.title} delay={(i % 3) * 80}>
-                <article className="card group h-full p-6 hover:-translate-y-1 hover:border-brand/50 hover:shadow-[0_0_40px_rgba(198,255,74,0.08)]">
+                <article className="card group h-full p-6 hover:-translate-y-1 hover:border-brand/50 hover:shadow-[0_0_40px_color-mix(in_srgb,var(--color-brand)_8%,transparent)]">
                   <f.icon className="h-6 w-6 text-brand transition duration-300 group-hover:scale-110" />
                   <h3 className="mt-4 font-semibold">{t(f.title)}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-500">{t(f.body)}</p>
@@ -177,7 +183,7 @@ export default async function Home() {
             ].map(([value, title, body], i) => (
               <Reveal key={title} delay={i * 80}>
                 <div className="card h-full p-7">
-                  <p className="text-5xl font-semibold tracking-tight text-brand">{value}</p>
+                  <p className="font-heading text-5xl font-semibold tracking-tight text-brand">{value}</p>
                   <h3 className="mt-4 font-semibold">{t(title)}</h3>
                   <p className="mt-1.5 text-sm text-slate-500">{t(body)}</p>
                 </div>
@@ -190,7 +196,7 @@ export default async function Home() {
           <Reveal>
             <div className="relative overflow-hidden rounded-3xl bg-brand px-7 py-14 text-on-brand sm:px-14">
               <Banknote className="absolute -right-6 -top-6 h-48 w-48 rotate-12 opacity-10" />
-              <h2 className="relative max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">{t("Take your first USDC payment in three minutes.")}</h2>
+              <h2 className="relative max-w-xl font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("Take your first USDC payment in three minutes.")}</h2>
               <Link href="/merchant" className="btn relative mt-7 bg-[#0b0f02] px-6 py-3.5 text-base text-[#fbfcfd] hover:bg-black">
                 {t("Open dashboard")} <ArrowRight className="h-4 w-4" />
               </Link>
@@ -219,7 +225,7 @@ function Heading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <>
       <p className="text-sm font-semibold text-brand">{eyebrow}</p>
-      <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h2>
+      <h2 className="mt-2 max-w-2xl font-display text-3xl font-semibold tracking-tight sm:text-5xl">{title}</h2>
     </>
   );
 }
@@ -241,7 +247,7 @@ function LivePayment({ t }: { t: TFn }) {
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs text-slate-500">{t("Payment")}</p>
-            <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">
+            <p className="mt-1 font-heading text-4xl font-semibold tracking-tight tabular-nums">
               120.00 <span className="text-lg font-medium text-slate-500">USDC</span>
             </p>
           </div>

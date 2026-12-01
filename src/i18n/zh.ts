@@ -42,6 +42,7 @@ export const zh: Record<string, string> = {
   "Chain watcher offline": "链上监听器离线",
   "Rechecking {n} older blocks; new payments are seen right away": "正在回查 {n} 个较早的区块，新付款仍能马上看到",
   "Base Sepolia block #{block} · {n} addresses": "Base Sepolia 区块 #{block} · 监听 {n} 个地址",
+  "Base block #{block} · {n} addresses": "Base 区块 #{block} · 监听 {n} 个地址",
   "Start with npm run dev": "用 npm run dev 启动",
   "Watcher online": "监听器在线",
   "Watcher offline": "监听器离线",

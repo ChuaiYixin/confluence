@@ -1,0 +1,7 @@
+{
+  "trailingSlash": true,
+  "rewrites": [
+    { "source": "/pay/:id((?!_$)[^/]+)/:path*", "destination": "/pay/_/:path*" },
+    { "source": "/merchant/orders/:id((?!_$)[^/]+)/:path*", "destination": "/merchant/orders/_/:path*" }
+  ]
+}

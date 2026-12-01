@@ -1,3 +1,4 @@
+import { IS_STATIC } from "@/static/flag";
 // Chain registry. Client-safe (no secrets).
 //
 // PRD decision 1: v1 supports three chains (one major L1 + two cheap/fast chains). In the prototype only
@@ -42,7 +43,7 @@ export interface ChainConfig {
 export const CHAINS: Record<ChainKey, ChainConfig> = {
   "base-sepolia": {
     key: "base-sepolia",
-    name: "Base Sepolia",
+    name: IS_STATIC ? "Base" : "Base Sepolia",
     shortName: "Base",
     availability: "live",
     evmChainId: 84532,
@@ -57,7 +58,7 @@ export const CHAINS: Record<ChainKey, ChainConfig> = {
   },
   "ethereum-sepolia": {
     key: "ethereum-sepolia",
-    name: "Ethereum Sepolia",
+    name: IS_STATIC ? "Ethereum" : "Ethereum Sepolia",
     shortName: "Ethereum",
     availability: "unavailable",
     evmChainId: 11155111,
@@ -72,7 +73,7 @@ export const CHAINS: Record<ChainKey, ChainConfig> = {
   },
   "solana-devnet": {
     key: "solana-devnet",
-    name: "Solana Devnet",
+    name: IS_STATIC ? "Solana" : "Solana Devnet",
     shortName: "Solana",
     availability: "unavailable",
     estFeeLabel: "< $0.01 network fee",

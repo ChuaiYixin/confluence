@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { useRefresh } from "@/lib/refresh";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useT } from "@/i18n/client";
 
@@ -20,7 +20,7 @@ export function ActionButton({
   confirm?: string;
   className?: string;
 }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const t = useT();
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -33,7 +33,7 @@ export function ActionButton({
       const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("Request failed ({status})", { status: res.status }));
-      router.refresh();
+      refresh();
     } catch (e) {
       setError(t(e instanceof Error ? e.message : String(e)));
     } finally {

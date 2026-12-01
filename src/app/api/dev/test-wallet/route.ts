@@ -6,14 +6,20 @@ import { NextResponse } from "next/server";
 import { privateKeyToAccount } from "viem/accounts";
 import { LIVE_CHAIN } from "@/config/chains";
 import { publicClient, walletClient } from "@/lib/chain";
+import { IS_STATIC } from "@/static/flag";
+import { builtInWalletKey } from "@/static/wallet";
+import { markNoEth } from "@/static/fake-chain";
 
-const enabled = () => process.env.NEXT_PUBLIC_DEV_TEST_WALLET === "1" && process.env.NODE_ENV !== "production" && !!process.env.TEST_BUYER_PRIVATE_KEY;
-const account = () => privateKeyToAccount(process.env.TEST_BUYER_PRIVATE_KEY as `0x${string}`);
+// The static build always has it: there it is the built-in wallet, holding a key generated in the visitor's browser.
+const enabled = () => IS_STATIC || (process.env.NEXT_PUBLIC_DEV_TEST_WALLET === "1" && process.env.NODE_ENV !== "production" && !!process.env.TEST_BUYER_PRIVATE_KEY);
+const account = () => privateKeyToAccount(IS_STATIC ? builtInWalletKey() : (process.env.TEST_BUYER_PRIVATE_KEY as `0x${string}`));
 const TRANSFER_SELECTOR = "0xa9059cbb";
 const READS = new Set(["eth_blockNumber", "eth_call", "eth_estimateGas", "eth_getBalance", "eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_gasPrice", "eth_maxPriorityFeePerGas", "eth_feeHistory", "eth_getBlockByNumber", "eth_getTransactionCount", "eth_getCode"]);
 
 export async function GET() {
   if (!enabled()) return NextResponse.json({ enabled: false });
+  // Like most new buyers: USDC but no ETH, so the payment page offers the gasless path.
+  if (IS_STATIC) await markNoEth(account().address);
   return NextResponse.json({ enabled: true, address: account().address });
 }
 

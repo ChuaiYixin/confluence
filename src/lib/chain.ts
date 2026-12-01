@@ -1,6 +1,9 @@
-// viem clients for the one live testnet (server/worker side).
-import { createPublicClient, createWalletClient, http, parseAbi, type Account } from "viem";
+// viem clients for the one live testnet (server/worker side). The static build points the same clients at
+// the in-browser chain model instead (src/static/fake-chain.ts).
+import { createPublicClient, createWalletClient, custom, http, parseAbi, type Account } from "viem";
 import { baseSepolia } from "viem/chains";
+import { IS_STATIC } from "@/static/flag";
+import { fakeRpc } from "@/static/fake-chain";
 
 export const viemChain = baseSepolia;
 
@@ -10,6 +13,7 @@ export function rpcUrl() {
 
 let _public: ReturnType<typeof makePublic> | undefined;
 function makePublic() {
+  if (IS_STATIC) return createPublicClient({ chain: baseSepolia, transport: custom({ request: fakeRpc }), pollingInterval: 500, cacheTime: 0 });
   return createPublicClient({ chain: baseSepolia, transport: http(rpcUrl(), { retryCount: 2, timeout: 15_000 }) });
 }
 export function publicClient() {
@@ -17,6 +21,8 @@ export function publicClient() {
 }
 
 export function walletClient(account: Account) {
+  // The chain model doesn't check signatures, so it takes transactions by sender address (JSON-RPC account).
+  if (IS_STATIC) return createWalletClient({ account: account.address, chain: baseSepolia, transport: custom({ request: fakeRpc }) });
   return createWalletClient({ account, chain: baseSepolia, transport: http(rpcUrl(), { timeout: 20_000 }) });
 }
 

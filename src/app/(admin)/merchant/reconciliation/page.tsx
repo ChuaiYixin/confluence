@@ -27,7 +27,7 @@ export default async function ReconciliationPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="card p-5">
           <p className="text-xs text-slate-500">{t("Settlement batches")}</p>
-          <p className="mt-1 text-2xl font-bold">{days.length}</p>
+          <p className="mt-1 font-heading text-2xl font-bold">{days.length}</p>
         </div>
         <div className={`card p-5 ${broken ? "ring-2 ring-rose-200" : ""}`}>
           <p className="text-xs text-slate-500">{t("Batches with breaks")}</p>
@@ -35,7 +35,7 @@ export default async function ReconciliationPage() {
         </div>
         <div className="card p-5">
           <p className="text-xs text-slate-500">{t("Awaiting next cut-off")}</p>
-          <p className="mt-1 text-2xl font-bold">{pending.length}</p>
+          <p className="mt-1 font-heading text-2xl font-bold">{pending.length}</p>
         </div>
       </div>
 

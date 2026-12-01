@@ -123,7 +123,7 @@ export function GuideLauncher() {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-3 right-[136px] z-50 flex h-[34px] items-center gap-1.5 rounded-full border border-slate-300 bg-surface/95 pl-2 pr-3 text-xs font-semibold shadow-md backdrop-blur transition hover:border-brand"
+        className="fixed bottom-3 right-3 z-50 flex h-[34px] items-center gap-1.5 rounded-full border border-slate-300 bg-surface/95 pl-2 pr-3 text-xs font-semibold shadow-md backdrop-blur transition hover:border-brand"
       >
         <span className="grid h-5 w-5 place-items-center rounded-full" style={{ background: `conic-gradient(var(--color-brand) ${share * 360}deg, var(--color-slate-200) 0)` }}>
           <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-surface">

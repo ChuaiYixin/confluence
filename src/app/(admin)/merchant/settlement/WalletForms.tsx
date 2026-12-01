@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRefresh } from "@/lib/refresh";
 import { Loader2 } from "lucide-react";
 import { useT } from "@/i18n/client";
 
@@ -12,7 +12,7 @@ async function post(body: unknown) {
 }
 
 export function WhitelistForm({ demoCode }: { demoCode: string }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const t = useT();
   const [address, setAddress] = useState("");
   const [label, setLabel] = useState("");
@@ -50,7 +50,7 @@ export function WhitelistForm({ demoCode }: { demoCode: string }) {
                   setAddress("");
                   setLabel("");
                   setCode("");
-                  router.refresh();
+                  refresh();
                 } catch (e) {
                   setErr(t((e as Error).message));
                 } finally {
@@ -72,7 +72,7 @@ export function WhitelistForm({ demoCode }: { demoCode: string }) {
 }
 
 export function WithdrawForm({ wallets }: { wallets: { address: string; label: string }[] }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const t = useT();
   const [address, setAddress] = useState(wallets[0]?.address ?? "");
   const [amount, setAmount] = useState("");
@@ -96,7 +96,7 @@ export function WithdrawForm({ wallets }: { wallets: { address: string; label: s
             try {
               await post({ action: "withdraw", address, amount });
               setAmount("");
-              router.refresh();
+              refresh();
             } catch (e) {
               setErr(t((e as Error).message));
             }

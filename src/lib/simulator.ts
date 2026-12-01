@@ -9,8 +9,9 @@ import { ingestTransfer } from "./engine";
 import { getSetting } from "./settings";
 import { DEMO_RISK_ADDRESSES } from "./seed";
 
-export const SIM_BUYER = "0x51a1000000000000000000000000000000000b0b";
-const SIM_USDT = "0x5170000000000000000000000000000000000057";
+// Arbitrary addresses (no known owner) for the scenario payer and the "wrong token" contract.
+export const SIM_BUYER = "0xD58253898C540e9b02fEfa029CB7fA7F65e70615";
+const SIM_USDT = "0x97eD6824134E151627D319e28dEA0c2d3C4483aF";
 
 export type Scenario = "exact" | "underpay" | "overpay" | "topup" | "non_usdc" | "risk_payer" | "late";
 

@@ -1,5 +1,9 @@
+import { useId } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { IS_STATIC } from "@/static/flag";
+import { BRAND } from "@/config/brand";
+import { isPublicTx } from "@/static/real-tx";
 
 const TONES: Record<string, string> = {
   gray: "bg-slate-100 text-slate-700 ring-slate-300",
@@ -20,7 +24,7 @@ export function Badge({ tone = "gray", children }: { tone?: keyof typeof TONES |
 }
 
 export function ExplorerLink({ href, children }: { href?: string; children: React.ReactNode }) {
-  if (!href) return <span className="mono text-slate-600">{children}</span>;
+  if (!href || (IS_STATIC && !isPublicTx(href))) return <span className="mono text-slate-600">{children}</span>;
   return (
     <Link href={href} target="_blank" rel="noreferrer" className="mono inline-flex items-center gap-1 text-brand hover:underline">
       {children}
@@ -29,17 +33,30 @@ export function ExplorerLink({ href, children }: { href?: string; children: Reac
   );
 }
 
-/** The product's mark and name. */
+/** A solid coin cut by a Y-shaped channel: two streams (the buyer's stablecoin, the merchant's bank account)
+ *  meeting and running on as one. The channel is a mask, so it shows whatever sits behind the mark. */
+export function LogoMark({ className = "" }: { className?: string }) {
+  const mask = `logo-${useId().replace(/:/g, "")}`;
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden>
+      <mask id={mask}>
+        <rect width="48" height="48" fill="#fff" />
+        <g fill="none" stroke="#000" strokeWidth="5" strokeLinejoin="round">
+          <path d="M-1 14C13.5 14 17 24 27 24H49" />
+          <path d="M-1 34C13.5 34 17 24 27 24" />
+        </g>
+      </mask>
+      <circle cx="24" cy="24" r="23" fill="currentColor" mask={`url(#${mask})`} />
+    </svg>
+  );
+}
+
+/** The product's mark and name. The wordmark is set in spaced capitals. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight ${className}`}>
-      <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-on-brand">
-        <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
-          <path d="M3 13.5h9.5M3 8.5h14" />
-          <path d="M13.5 13.5 17 17" />
-        </svg>
-      </span>
-      Quayline
+    <span className={`inline-flex items-center gap-2.5 font-heading text-[14px] font-bold uppercase tracking-[0.14em] ${className}`}>
+      <LogoMark className="h-7 w-7 text-brand" />
+      {BRAND.name}
     </span>
   );
 }

@@ -5,6 +5,7 @@
 
 # private working notes: job-search strategy, agent instructions, unfinished drafts
 CLAUDE.md
+AGENTS.md
 .claude/
 docs/portfolio-context.md
 docs/dev-log.md
@@ -23,3 +24,7 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 npm-debug.log*
+
+# static site build
+.next-static/
+public/sqljs/

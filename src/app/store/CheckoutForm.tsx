@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { track } from "@/lib/track";
-import { useT } from "@/i18n/client";
+import { LanguageSwitch, useT } from "@/i18n/client";
 import { useRouter } from "next/navigation";
 import { CreditCard, Gem, Info, Loader2, Lock, Minus, Plus, ShieldAlert } from "lucide-react";
 import { COUNTRIES, MERCHANT, PRODUCTS, SHIPPING_CENTS, TESTNET_AMOUNT_DIVISOR } from "@/config/app";
@@ -84,9 +84,12 @@ export function CheckoutForm({ restricted, travelRuleThresholdCents, travelRuleT
             <span className="font-serif text-xl tracking-wide text-stone-900">{MERCHANT.name}</span>
             <span className="ml-2 hidden text-xs text-stone-500 sm:inline">{t(MERCHANT.tagline)}</span>
           </div>
-          <span className="flex items-center gap-1 text-xs text-stone-500">
-            <Lock className="h-3.5 w-3.5" /> {t("Secure checkout")}
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="hidden items-center gap-1 text-xs text-stone-500 sm:flex">
+              <Lock className="h-3.5 w-3.5" /> {t("Secure checkout")}
+            </span>
+            <LanguageSwitch />
+          </div>
         </div>
       </header>
 
@@ -258,7 +261,7 @@ function PayOption(props: {
         props.checked ? "border-brand bg-brand/10 ring-4 ring-brand/15" : "border-line"
       } ${props.disabled ? "cursor-not-allowed opacity-50" : "hover:border-slate-300"}`}
     >
-      <input type="radio" className="h-4 w-4 accent-[#c6ff4a]" checked={props.checked} onChange={props.onChange} disabled={props.disabled} />
+      <input type="radio" className="h-4 w-4 accent-brand" checked={props.checked} onChange={props.onChange} disabled={props.disabled} />
       {props.icon}
       <div className="flex-1">
         <p className="text-sm font-semibold">

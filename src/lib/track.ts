@@ -1,10 +1,13 @@
 "use client";
 
+import { IS_STATIC } from "@/static/flag";
+
 // Fire-and-forget funnel beacon from the browser.
 export function track(subject: string, step: string, meta?: Record<string, unknown>) {
   try {
     const body = JSON.stringify({ subject, step, meta });
-    if (navigator.sendBeacon) navigator.sendBeacon("/api/funnel", new Blob([body], { type: "application/json" }));
+    // The static site answers /api in the page itself, which a beacon would bypass.
+    if (!IS_STATIC && navigator.sendBeacon) navigator.sendBeacon("/api/funnel", new Blob([body], { type: "application/json" }));
     else fetch("/api/funnel", { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true });
   } catch {}
 }

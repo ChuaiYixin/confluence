@@ -12,7 +12,8 @@ function walk(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 }
 
-const sources = walk("src").filter((f) => /\.tsx?$/.test(f) && !f.includes(path.join("src", "i18n")) && !f.endsWith(path.join("guide", "parts.ts")));
+// src/static is the static site's plumbing (no UI text); brand.ts holds the product name.
+const sources = walk("src").filter((f) => /\.tsx?$/.test(f) && !f.includes(path.join("src", "i18n")) && !f.includes(path.join("src", "static")) && !f.endsWith(path.join("config", "brand.ts")) && !f.endsWith(path.join("guide", "parts.ts")));
 const unescape = (s: string) => s.replace(/\\"/g, '"').replace(/\\n/g, "\n").replace(/\\'/g, "'");
 
 // Data fields whose values reach t() through a variable.
@@ -63,4 +64,12 @@ test("every part of the main flow has both languages throughout", () => {
     assert.ok(/[一-龥]/.test(t.zh), `missing Chinese for: ${t.en}`);
   }
   assert.equal(new Set(PARTS.map((p) => p.id)).size, PARTS.length);
+});
+
+test("the Chinese headline font holds every character the Chinese UI uses", () => {
+  // src/fonts/youshe-biaotihei.woff2 is cut down to these characters; a missing one would fall back to the system face.
+  const have = new Set(fs.readFileSync("src/fonts/youshe-biaotihei.chars.txt", "utf8"));
+  const text = fs.readFileSync("src/i18n/zh.ts", "utf8") + fs.readFileSync("src/guide/parts.ts", "utf8");
+  const missing = [...new Set(text.match(/[一-鿿]/g) ?? [])].filter((c) => !have.has(c));
+  assert.deepEqual(missing, [], "run `python src/fonts/subset_zh_display.py` to add them to the font");
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRefresh } from "@/lib/refresh";
 import { Loader2 } from "lucide-react";
 import { useT } from "@/i18n/client";
 
@@ -9,7 +9,7 @@ type Field = { name: string; placeholder: string; mono?: boolean; options?: { va
 
 /** Small inline form that POSTs {...extra, ...fields} and shows the JSON `message` (if any). */
 export function PostForm({ url, extra, fields, submitLabel }: { url: string; extra?: Record<string, unknown>; fields: Field[]; submitLabel: string }) {
-  const router = useRouter();
+  const refresh = useRefresh();
   const t = useT();
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.name, f.options?.[0]?.value ?? ""])));
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,7 @@ export function PostForm({ url, extra, fields, submitLabel }: { url: string; ext
           if (!res.ok) throw new Error(data.error);
           if (data.message) setMsg({ ok: true, text: t(data.message) });
           setValues(Object.fromEntries(fields.map((f) => [f.name, f.options?.[0]?.value ?? ""])));
-          router.refresh();
+          refresh();
         } catch (err) {
           setMsg({ ok: false, text: t((err as Error).message) });
         } finally {

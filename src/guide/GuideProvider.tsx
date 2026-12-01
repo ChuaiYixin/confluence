@@ -20,7 +20,7 @@ interface State {
   parts: Record<string, Progress>;
 }
 
-const KEY = "quayline-guide-v1";
+const KEY = "confluence-guide-v1";
 const EMPTY: State = { active: null, seen: false, parts: {} };
 
 function load(): State | null {

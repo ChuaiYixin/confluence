@@ -86,7 +86,7 @@ export default async function MerchantOverview() {
           <Link href="/ops/exceptions" className="card flex items-center gap-4 p-5 hover:-translate-y-0.5 hover:border-slate-300">
             <Inbox className="h-8 w-8 text-amber-500" />
             <div>
-              <p className="text-2xl font-bold">{openEx.length}</p>
+              <p className="font-heading text-2xl font-bold">{openEx.length}</p>
               <p className="text-sm text-slate-500">{t(openEx.length === 1 ? "open exception" : "open exceptions")}</p>
             </div>
           </Link>
@@ -108,7 +108,7 @@ export default async function MerchantOverview() {
 
 function Stat({ label, value, unit, sub, highlight }: { label: string; value: string; unit: string; sub: string; highlight?: boolean }) {
   return (
-    <div className={`card p-5 hover:-translate-y-0.5 hover:border-slate-300 ${highlight ? "border-brand/50 shadow-[0_0_30px_rgba(198,255,74,0.08)]" : ""}`}>
+    <div className={`card p-5 hover:-translate-y-0.5 hover:border-slate-300 ${highlight ? "border-brand/50 shadow-[0_0_30px_color-mix(in_srgb,var(--color-brand)_8%,transparent)]" : ""}`}>
       <p className="text-xs font-medium text-slate-500">{label}</p>
       <p className={`mt-2 text-2xl font-bold tabular-nums ${highlight ? "text-brand" : ""}`}>
         {value} <span className="text-sm font-medium text-slate-400">{unit}</span>
