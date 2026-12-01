@@ -21,7 +21,7 @@ export default function OgImage() {
 
       {/* Left: who we are */}
       <div className="absolute left-[72px] top-[64px] w-[540px]">
-        <span className="inline-flex items-center gap-3.5 font-heading text-[22px] font-bold uppercase tracking-[0.16em]">
+        <span className="inline-flex items-center gap-3 font-heading text-[42px] font-bold leading-none tracking-[-0.035em]">
           <LogoMark className="h-11 w-11 text-brand" />
           {BRAND.name}
         </span>

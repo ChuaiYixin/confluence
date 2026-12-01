@@ -51,11 +51,11 @@ export function LogoMark({ className = "" }: { className?: string }) {
   );
 }
 
-/** The product's mark and name. The wordmark is set in spaced capitals. */
+/** The product's mark and name. The wordmark is Funnel Display, bold and tightly set, about as tall as the mark. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 font-heading text-[14px] font-bold uppercase tracking-[0.14em] ${className}`}>
-      <LogoMark className="h-7 w-7 text-brand" />
+    <span className={`inline-flex items-center gap-[7px] font-heading text-[24px] font-bold leading-none tracking-[-0.035em] ${className}`}>
+      <LogoMark className="h-[25px] w-[25px] text-brand" />
       {BRAND.name}
     </span>
   );
