@@ -1,5 +1,5 @@
 {
-  "name": "usdc-checkout-prototype",
+  "name": "confluence",
   "version": "0.1.0",
   "private": true,
   "description": "Stablecoin cross-border checkout prototype (Base Sepolia testnet only).",
